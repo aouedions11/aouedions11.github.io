@@ -33,7 +33,7 @@
   <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-R3BGV1BGYG"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-R3BGV1BGYG');</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Dr. Ons Aouedi — Blog","url":"https://aouedions11.github.io/blog/","description":"Federated learning and time-series foundation models, built from scratch: challenges, proposed solutions, code and tests. By Dr. Ons Aouedi.","author":{"@type":"Person","name":"Dr. Ons Aouedi","url":"https://aouedions11.github.io/"},"blogPost":[{"@type":"BlogPosting","headline":"Federated learning: move the model, not the data","url":"https://aouedions11.github.io/blog/2026/federated-learning-move-the-model-not-the-data.html","datePublished":"2026-11-21"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Dr. Ons Aouedi — Blog","url":"https://aouedions11.github.io/blog/","description":"Federated learning and time-series foundation models, built from scratch: challenges, proposed solutions, code and tests. By Dr. Ons Aouedi.","author":{"@type":"Person","name":"Dr. Ons Aouedi","url":"https://aouedions11.github.io/"},"blogPost":[{"@type":"BlogPosting","headline":"Non-IID data: when every client sees a different world","url":"https://aouedions11.github.io/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html","datePublished":"2026-12-05"},{"@type":"BlogPosting","headline":"Federated learning: move the model, not the data","url":"https://aouedions11.github.io/blog/2026/federated-learning-move-the-model-not-the-data.html","datePublished":"2026-11-21"}]}</script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -93,9 +93,10 @@
     <article class="series-card" id="series-fl-challenges">
       <h3>Federated learning, challenge by challenge</h3>
       <p class="series-card__desc">One challenge per post: the issue, the solutions proposed for it, and code that tests them.</p>
-      <p class="series-card__count">1 of 8 published</p>
+      <p class="series-card__count">2 of 8 published</p>
       <ol class="series-parts">
         <li class="series-part" value="1"><span class="series-part__label">Baseline</span> <a href="/blog/2026/federated-learning-move-the-model-not-the-data.html">Federated learning: move the model, not the data</a></li>
+        <li class="series-part" value="2"><span class="series-part__label">Challenge</span> <a href="/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html">Non-IID data: when every client sees a different world</a></li>
       </ol>
     </article>
   </div>
@@ -104,19 +105,30 @@
   <div class="blog-topics" role="group" aria-label="Filter blog by topic">
     <span class="blog-controls__label">Browse by topic:</span>
     <button type="button" class="topic-pill is-active" data-topic="" aria-pressed="true"><span class="topic-pill__chip">All topics</span></button>
-    <button type="button" class="topic-pill" data-topic="federated-learning" aria-pressed="false"><span class="topic-pill__chip">Federated Learning <span class="topic-pill__count">1</span></span></button>
-    <button type="button" class="topic-pill" data-topic="machine-learning" aria-pressed="false"><span class="topic-pill__chip">Machine Learning <span class="topic-pill__count">1</span></span></button>
+    <button type="button" class="topic-pill" data-topic="federated-learning" aria-pressed="false"><span class="topic-pill__chip">Federated Learning <span class="topic-pill__count">2</span></span></button>
+    <button type="button" class="topic-pill" data-topic="machine-learning" aria-pressed="false"><span class="topic-pill__chip">Machine Learning <span class="topic-pill__count">2</span></span></button>
     <button type="button" class="topic-pill" data-topic="deep-learning" aria-pressed="false"><span class="topic-pill__chip">Deep Learning <span class="topic-pill__count">1</span></span></button>
   </div>
   <div class="blog-types" role="group" aria-label="Filter blog by content type">
     <span class="blog-controls__label">Show:</span>
+    <label class="blog-types__option"><input type="checkbox" data-blog-filter="article" checked> Articles</label>
     <label class="blog-types__option"><input type="checkbox" data-blog-filter="quick-note" checked> Quick notes</label>
-    <span class="blog-count" data-blog-count aria-live="polite">1 entry shown.</span>
+    <span class="blog-count" data-blog-count aria-live="polite">2 entries shown.</span>
   </div>
 </div>
 <section class="blog-year" data-blog-year="2026">
   <h2 id="2026-ref">2026</h2>
   <ul class="post-list">
+    <li class="post-entry" data-blog-type="article" data-blog-topics="federated-learning machine-learning">
+      <p class="post-entry__meta">
+        <time datetime="2026-12-05">Dec 5, 2026</time>
+        <span class="post-entry__type">Article</span>
+        <span class="post-entry__read">17 min read</span>
+        <span class="post-entry__series">Federated learning, challenge by challenge, part 2</span>
+      </p>
+      <h3 class="post-entry__title"><a class="post-overview-link" href="/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html">Non-IID data: when every client sees a different world</a></h3>
+      <p class="post-overview-description">Why federated averaging struggles when clients hold different data, how papers simulate it, which fixes exist, and what the benchmarks really say.</p>
+    </li>
     <li class="post-entry" data-blog-type="quick-note" data-blog-topics="federated-learning machine-learning deep-learning">
       <p class="post-entry__meta">
         <time datetime="2026-11-21">Nov 21, 2026</time>
