@@ -18,12 +18,14 @@ Main topics: Federated Learning, Machine Learning, Deep Learning, Large Language
 
 ### Federated learning, challenge by challenge
 
-One challenge per post: the issue, the solutions proposed for it, and code that tests them. https://aouedions11.github.io/blog/#series-fl-challenges (2 of 8 parts published)
+One challenge per post: the issue, the solutions proposed for it, and code that tests them. https://aouedions11.github.io/blog/#series-fl-challenges (3 of 8 parts published)
 
 - Part 1: https://aouedions11.github.io/blog/2026/federated-learning-move-the-model-not-the-data.html - Federated learning: move the model, not the data
 - Part 2: https://aouedions11.github.io/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html - Non-IID data: when every client sees a different world
+- Part 3: https://aouedions11.github.io/blog/2026/communication-cost-fewer-and-smaller-updates.html - Communication cost: fewer and smaller updates
 
 ## Blog posts (newest first)
 
+- https://aouedions11.github.io/blog/2026/communication-cost-fewer-and-smaller-updates.html - Communication cost: fewer and smaller updates (Article, 2026-12-07): Why communication is the bottleneck of federated learning, how to send fewer and smaller updates, and how the same tricks now train large language models across data centers.
 - https://aouedions11.github.io/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html - Non-IID data: when every client sees a different world (Article, 2026-12-05): Why federated averaging struggles when clients hold different data, how papers simulate it, which fixes exist, and what the benchmarks really say.
 - https://aouedions11.github.io/blog/2026/federated-learning-move-the-model-not-the-data.html - Federated learning: move the model, not the data (Quick Note, 2026-11-21): What federated learning is, how one training round works, the main types and architectures, and the seven challenges this series takes on.
