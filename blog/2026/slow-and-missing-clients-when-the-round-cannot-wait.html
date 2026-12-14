@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slow and missing clients: when the round cannot wait | Dr. Ons Aouedi</title>
+  <meta name="description" content="Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and how client selection, lighter workloads and asynchronous aggregation keep federated training moving.">
+  <meta name="author" content="Dr. Ons Aouedi">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://aouedions11.github.io/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dr. Ons Aouedi">
+  <meta property="og:title" content="Slow and missing clients: when the round cannot wait">
+  <meta property="og:description" content="Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and how client selection, lighter workloads and asynchronous aggregation keep federated training moving.">
+  <meta property="og:url" content="https://aouedions11.github.io/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html">
+  <meta property="og:image" content="https://aouedions11.github.io/images/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Slow and missing clients: when the round cannot wait">
+  <meta name="twitter:description" content="Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and how client selection, lighter workloads and asynchronous aggregation keep federated training moving.">
+  <meta name="twitter:image" content="https://aouedions11.github.io/images/og-card.jpg">
+  <meta property="article:published_time" content="2026-12-14T00:00:00Z">
+  <meta property="article:author" content="Dr. Ons Aouedi">
+  <meta property="article:tag" content="Federated learning">
+  <meta property="article:tag" content="Stragglers">
+  <meta property="article:tag" content="System heterogeneity">
+  <meta property="article:tag" content="Client selection">
+  <meta property="article:tag" content="Asynchronous federated learning">
+  <meta property="article:tag" content="FedBuff">
+  <link rel="alternate" type="application/rss+xml" title="Dr. Ons Aouedi RSS feed" href="https://aouedions11.github.io/rss_feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="https://aouedions11.github.io/llms.txt">
+  <link rel="alternate" type="text/plain" title="LLMs Full Index" href="https://aouedions11.github.io/llms-full.txt">
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+  <link rel="stylesheet" href="/style.css?v=701f1a14">
+  <link rel="stylesheet" href="/css/blog.css?v=52ec07a7">
+  <link rel="stylesheet" href="/css/katex/katex.min.css">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R3BGV1BGYG"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-R3BGV1BGYG');</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Slow and missing clients: when the round cannot wait","description":"Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and how client selection, lighter workloads and asynchronous aggregation keep federated training moving.","url":"https://aouedions11.github.io/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html","mainEntityOfPage":"https://aouedions11.github.io/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html","datePublished":"2026-12-14","dateModified":"2026-12-14","author":{"@type":"Person","name":"Dr. Ons Aouedi","url":"https://aouedions11.github.io/"},"keywords":"Federated learning, Stragglers, System heterogeneity, Client selection, Asynchronous federated learning, FedBuff, Federated Learning, Machine Learning, IoT & Edge","image":"https://aouedions11.github.io/images/og-card.jpg","wordCount":4895}</script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="header-util">
+    <nav class="util-nav" aria-label="Profiles and contact">
+      <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a class="util-nav__contact" href="mailto:ons.aouedi@uni.lu">Contact</a>
+    </nav>
+  </div>
+  <div class="header-content">
+    <a class="brand" href="/"><svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 17 7.5 8M16 17l9.5-6M16 17l-2.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle class="brand__node" cx="7.5" cy="8" r="3.2"></circle><circle class="brand__node" cx="25.5" cy="11" r="3.2"></circle><circle class="brand__node" cx="13.5" cy="26.5" r="3.2"></circle><circle cx="16" cy="17" r="4.2" fill="currentColor"></circle></svg>Ons Aouedi</a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/#about">About</a>
+      <a href="/#publications">Publications</a>
+      <a href="/blog/" aria-current="page" class="is-current">Blog</a>
+      <a href="/#experience">Experience</a>
+      <a href="/video.html">Talks</a>
+      <div class="site-nav__extra">
+        <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a class="util-nav__contact" href="mailto:ons.aouedi@uni.lu">Contact</a>
+      </div>
+    </nav>
+    <div class="header-controls">
+      <button type="button" class="icon-button header-search__toggle" data-search-toggle aria-expanded="false" aria-controls="site-search-panel" aria-label="Search the blog" title="Search the blog (press /)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+      <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
+      <button type="button" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="header-search" id="site-search-panel" hidden>
+    <form class="header-search__form" role="search" action="/blog/" method="get">
+      <label for="site-search-input" class="sr-only">Search posts</label>
+      <input id="site-search-input" class="header-search__input" type="search" name="q" placeholder="Search posts by title, tag, or summary…" autocomplete="off" spellcheck="false">
+      <button type="submit" class="sr-only">Search</button>
+    </form>
+    <p class="header-search__status" aria-live="polite"></p>
+    <ul class="header-search__results" id="site-search-results"></ul>
+  </div>
+</header>
+<main id="main" class="blog-container">
+<article class="post has-toc">
+  <header class="post-header">
+    <p class="post-meta">
+      <span class="post-meta__type">Article</span>
+      <time datetime="2026-12-14">December 14, 2026</time>
+      <span>24 min read</span>
+    </p>
+    <h1 class="post-title">Slow and missing clients: when the round cannot wait</h1>
+    <p class="post-description">Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and how client selection, lighter workloads and asynchronous aggregation keep federated training moving.</p>
+    <p class="post-byline">By <a href="/">Dr. Ons Aouedi</a></p>
+    <ul class="post-tags" aria-label="Tags"><li class="post-tag">Federated learning</li><li class="post-tag">Stragglers</li><li class="post-tag">System heterogeneity</li><li class="post-tag">Client selection</li><li class="post-tag">Asynchronous federated learning</li><li class="post-tag">FedBuff</li></ul>
+  </header>
+  <nav class="series-box" aria-label="Series: Federated learning, challenge by challenge">
+    <p class="series-box__title"><a href="/blog/#series-fl-challenges">Federated learning, challenge by challenge</a></p>
+    <p class="series-box__part">Part 4 of 8</p>
+    <p class="series-box__nav"><a class="series-box__prev" href="/blog/2026/communication-cost-fewer-and-smaller-updates.html">← Part 3: Communication cost: fewer and smaller updates</a></p>
+    <p class="series-box__all"><a href="/blog/#series-fl-challenges">All parts of the series</a></p>
+  </nav>
+  
+  
+  <nav class="article-toc" aria-label="On this page">
+    <details open>
+      <summary>On this page</summary>
+      <ol><li><a href="#three-kinds-of-trouble">Three kinds of trouble</a></li><li><a href="#the-slowest-client-sets-the-pace">The slowest client sets the pace</a></li><li><a href="#do-not-wait-for-everyone">Do not wait for everyone</a></li><li><a href="#choose-the-clients-fit-the-work">Choose the clients, fit the work</a></li><li><a href="#stop-waiting-asynchronous-fl">Stop waiting: asynchronous FL</a></li><li><a href="#make-up-for-the-missing">Make up for the missing</a></li><li><a href="#the-same-problem-in-data-centers">The same problem in data centers</a></li><li><a href="#the-reality-check">The reality check</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#going-further">Going further</a></li><li><a href="#references">References</a></li></ol>
+    </details>
+  </nav>
+  <div class="post-content">
+<p>Federated averaging (FedAvg) describes a tidy round. The server picks some clients. Each of them trains the model and sends an update back. The server averages the updates and starts again.</p>
+<p>Real clients are not tidy. Some answer late, because their processor is weak or their connection is poor. Some start the round and never finish it, because the user picked up the phone. Some are not there at all: the phone is in a pocket, the satellite is below the horizon.</p>
+<p>The previous post left a warning: a synchronous round lasts as long as its slowest client, and no compressor fixes that. This post is about those clients: why they are slow or missing, what it costs to wait for them or to drop them, and how to keep federated learning (FL) moving anyway.</p>
+<h2 id="three-kinds-of-trouble">Three kinds of trouble <a class="heading-anchor" href="#three-kinds-of-trouble" aria-label="Link to this section">#</a></h2>
+<p>Li et al. call the root cause systems heterogeneity [1]. Devices differ in hardware, network connection and battery level. Only a small fraction of them is active at any time, and an active device can drop out in the middle of a round. It helps to separate three cases.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>What happens</th>
+<th>Typical causes</th>
+<th>What the server sees</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Slow client</strong> (straggler)</td>
+<td>It finishes, but late</td>
+<td>Weak processor, slow uplink, a lot of local data</td>
+<td>A round that drags on</td>
+</tr>
+<tr>
+<td><strong>Dropout</strong></td>
+<td>It starts and never finishes</td>
+<td>The user picks up the phone, the battery runs low, the link breaks</td>
+<td>A missing update</td>
+</tr>
+<tr>
+<td><strong>Absent client</strong></td>
+<td>It cannot be selected at all</td>
+<td>Not idle, not charging, no free network; a satellite out of view</td>
+<td>A population that changes with the hour</td>
+</tr>
+</tbody></table></div>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait/fl-slow-kinds.jpg"><img src="/images/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait/fl-slow-kinds.jpg" alt="Three panels, each with a server at the top and one client at the bottom. Slow: an old phone with an hourglass, whose update is still on its way to the server. Dropout: a phone with an empty battery, whose upload line breaks before it reaches the server. Absent: a satellite below the horizon, grayed out, with no line to the server." loading="lazy" decoding="async"></a><figcaption>Three ways a client lets a round down: it answers late, it never finishes, or it is not there to be selected.</figcaption></figure>
+<p><strong>Slow.</strong> At Meta, Huba et al. looked at the training times of millions of phones on a language-modeling task [2]. The times spanned more than two orders of magnitude. In synchronous rounds of 1,000 clients, the average round lasted 21 times longer than the average client&#39;s training.</p>
+<p><strong>Dropped.</strong> In Google&#39;s production system, 6% to 10% of the devices in a round drop out, because of computation errors, network failures or changes in eligibility [3]. Dropouts are more frequent during the day, when people use their phones.</p>
+<p><strong>Absent.</strong> In the same system, phones train only when they are idle, charging and on an unmetered network such as Wi-Fi [3]. Most phones meet these conditions at night. For a population centered on the United States, Bonawitz et al. saw a fourfold difference between the lowest and the highest number of participating devices over 24 hours.</p>
+<p>Satellites are absent by design. So et al. simulated a constellation of the company Planet Labs, with 191 satellites and 12 ground stations, in steps of 15 minutes [4]. Between 4 and 68 satellites were in contact with a ground station at any step. One satellite was connected during only 5 of the 96 steps of a day, another during 19. Energy is a second cause. In a typical 90-minute orbit, a satellite spends about 30 minutes in eclipse, with no solar power and only its battery to train on [5]. There is one consolation. A phone&#39;s absences are hard to predict, but a satellite&#39;s can be computed in advance from its orbit [5, 6].</p>
+<p>These effects are not small. Yang et al. recorded the hardware and the availability of 136,000 smartphones and replayed FL on these traces [7]. Compared with the usual simulation, where every device is always available and equally fast, accuracy dropped by up to 9.2% and training took up to 2.32 times longer.</p>
+<h2 id="the-slowest-client-sets-the-pace">The slowest client sets the pace <a class="heading-anchor" href="#the-slowest-client-sets-the-pace" aria-label="Link to this section">#</a></h2>
+<p>In a synchronous round, the server waits for every selected client. The round lasts as long as the slowest of them:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>T</mi><mtext>round</mtext></msub><mo>=</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>k</mi><mo>∈</mo><msub><mi>S</mi><mi>t</mi></msub></mrow></munder><mrow><mo fence="true">(</mo><msubsup><mi>T</mi><mi>k</mi><mtext>down</mtext></msubsup><mo>+</mo><msubsup><mi>T</mi><mi>k</mi><mtext>train</mtext></msubsup><mo>+</mo><msubsup><mi>T</mi><mi>k</mi><mtext>up</mtext></msubsup><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">T_{\text{round}} = \max_{k \in S_t} \left( T_k^{\text{down}} + T_k^{\text{train}} + T_k^{\text{up}} \right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">round</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.7513em;vertical-align:-0.8522em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4306em;"><span style="top:-2.3479em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mrel mtight">∈</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:-0.0576em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8522em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">down</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8805em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">train</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7823em;"><span style="top:-2.3987em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.1809em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">up</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3013em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span></span>
+<p>Here <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the set of clients selected in round <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>. For client <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>, the three terms are the times needed to download the model, to train it and to upload the update. The maximum is the problem. The more clients a round has, the more likely it is that one of them is very slow. And a client that drops out never answers, so without a time limit the round never ends.</p>
+<p>Each family of fixes in this post changes one piece of this formula, or repairs what such a change breaks. A deadline caps the maximum. Client selection changes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. A lighter job shrinks the terms of the slow clients. Asynchronous FL removes the maximum altogether. The last two families deal with the clients that were left out: one corrects the average, the other plans around absences that can be predicted.</p>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait/fl-slow-fixes.jpg"><img src="/images/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait/fl-slow-fixes.jpg" alt="The federated learning round: a server at the top and four clients at the bottom (a new phone, an old phone with an hourglass, a hospital and a satellite). Six numbered green tags show where each family of fixes acts: do not wait for everyone at a clock next to the server, pick clients on purpose on the lines going down to the clients, ask slow clients for less at the old phone, stop waiting at a small buffer next to the server, correct the average at the server, and plan around absences at the satellite." loading="lazy" decoding="async"></a><figcaption>Six ways to deal with slow and missing clients, placed where they act in the round.</figcaption></figure>
+<p>One remark before the fixes: rounds are the wrong unit here. A method that needs fewer rounds can still be slower if each round waits longer. What counts is the wall-clock time to reach a target accuracy, and who the final model works for.</p>
+<h2 id="do-not-wait-for-everyone">Do not wait for everyone <a class="heading-anchor" href="#do-not-wait-for-everyone" aria-label="Link to this section">#</a></h2>
+<p>The first reflex is a time limit. Google&#39;s server selects 130% of the devices it needs. It closes the round when enough of them have reported, and it ignores the rest [3]. FedCS, by Nishio and Yonetani, decides before the round instead. Clients first report their resources, such as their channel state and their computing capacity. The server then selects as many clients as can finish before a deadline [8].</p>
+<p>This is simple, and production systems rely on it. It has two costs.</p>
+<p><strong>Wasted work.</strong> In Google&#39;s logs, 75% of the device sessions ended with an accepted update. Another 22% trained to the end and uploaded, but the server rejected their result because the reporting window had closed. And 2% were interrupted [3]. More than one session in five computed an update that nobody used.</p>
+<p><strong>Bias.</strong> The clients that get dropped are not a random sample, and their data differ from everyone else&#39;s. This is the problem of data that are not independent and identically distributed (non-IID), the topic of an earlier post, in a new form. Li et al. point out that dropping stragglers implicitly increases statistical heterogeneity [9].</p>
+<p>Huba et al. measured this bias at Meta, on a next-word prediction model trained on a population of almost 100 million Android phones [2]. Slow phones were often the phones with the most training examples. The table gives the test perplexity (lower is better) after one million client updates.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Training mode</th>
+<th>All clients</th>
+<th>Clients with the most data (99th percentile)</th>
+<th>Training time</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Synchronous, no over-selection</td>
+<td>68.38</td>
+<td>47.82</td>
+<td>130.6 hours</td>
+</tr>
+<tr>
+<td>Synchronous, 30% over-selection</td>
+<td>72.97</td>
+<td>73.24</td>
+<td>18.6 hours</td>
+</tr>
+<tr>
+<td>Asynchronous</td>
+<td>57.32</td>
+<td>38.51</td>
+<td>18.3 hours</td>
+</tr>
+</tbody></table></div>
+<p>Over-selection cut the training time from 131 hours to 19. But for the clients with the most data, perplexity rose by 53%. The model got worse for the users it had the most to learn from. The asynchronous run, explained below, was just as fast and did not show this bias.</p>
+<p>The bias is also social. Bonawitz et al. note that training only on charging phones with an unmetered connection can leave whole populations out: in some countries, most people rarely have access to such a network. Their system also ran only on phones with at least 2 gigabytes (GB) of memory [3]. The devices that answer fastest tend to be newer ones, and so correlate with socioeconomic status [10]. Maeng et al. showed on real recommendation data that a device&#39;s tier and its data are tightly linked. When this link is ignored, the fairness impact of an optimization can be understated by up to 41 times [11].</p>
+<h2 id="choose-the-clients-fit-the-work">Choose the clients, fit the work <a class="heading-anchor" href="#choose-the-clients-fit-the-work" aria-label="Link to this section">#</a></h2>
+<p><strong>Pick clients on purpose.</strong> FedAvg samples clients at random. Guided selection does better on the clock. Oort, by Lai et al., scores each client on two things: a statistical utility, estimated from its recent training loss, and a penalty if it is too slow for the desired round duration [12]. It also keeps exploring clients it has not tried. Compared with existing selection mechanisms, Oort improved time-to-accuracy by 1.2 to 14.1 times and final accuracy by 1.3% to 9.8%. TiFL sorts clients into tiers by response time and builds each round from a single tier, so that fast clients do not wait for slow ones [13].</p>
+<p>The risk is the bias seen above. The Oort authors saw it in their own experiments. Picking only the fastest clients shortens each round, but it can take more rounds than random selection, because the data of these clients is already overrepresented [12]. Satellites have their own version: a ground station that always picks the satellites it sees most often fits the model to their orbits [5].</p>
+<p><strong>Ask slow clients for less.</strong> Instead of dropping a slow client, give it a job it can finish.</p>
+<p><em>Fewer steps.</em> FedProx lets each device do the amount of local work it can afford, and it uses the partial result [9]. When 90% of the devices could not finish their local epochs, FedProx beat FedAvg, which dropped them, by 22 points of test accuracy on average. Unequal work has a catch, seen in the post on non-IID data. When clients run different numbers of local steps, plain averaging converges to the optimum of a mismatched objective. FedNova normalizes each update by its number of steps [14].</p>
+<p><em>A smaller model.</em> HeteroFL gives each client a narrower copy of the network, sized to what the client can run. The server averages each parameter over the clients that trained it [15]. FjORD trains with ordered dropout, so that a narrower sub-model can be cut out of the network without retraining [16]. Both always cut the same part of the model. FedRolex rolls the cut through the model from round to round, so that all parts of the global model are trained evenly [17].</p>
+<p><em>A smaller adapter.</em> For foundation models, the knob is the rank of low-rank adaptation (LoRA), seen in the two previous posts. With one rank for everybody, the weakest device sets the rank of all. Bai et al. call this the bucket effect [18]. HetLoRA lets each device train the rank it can afford and merges the adapters with a sparsity-weighted average [19]. FlexLoRA averages the full updates rebuilt from the adapters, then uses a singular value decomposition (SVD) to give every client an adapter of its own rank [18]. FLoRA stacks the adapters instead of averaging them [20].</p>
+<p>A lighter job keeps slow clients in the game. But these clients now shape only a part of the model, or shape it less. Maeng et al. warn that such optimizations can still be unfair when weak devices hold different data [11].</p>
+<h2 id="stop-waiting-asynchronous-fl">Stop waiting: asynchronous FL <a class="heading-anchor" href="#stop-waiting-asynchronous-fl" aria-label="Link to this section">#</a></h2>
+<p>The most radical fix removes the round. In asynchronous FL, a client reports whenever it is done, and another client can start at once. Nobody waits for anybody.</p>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait/fl-slow-async.jpg"><img src="/images/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait/fl-slow-async.jpg" alt="Three timelines, each with a fast, a medium and a slow client drawn as horizontal bars. Wait for all: the server updates the model only when the slow client finishes, and the two other clients sit idle. Deadline: the server updates at a fixed time, and the slow client&#39;s work is dropped. Asynchronous: every client starts again as soon as it finishes, the server updates the model after every few arrivals, and the slow client&#39;s update arrives stale." loading="lazy" decoding="async"></a><figcaption>Three answers to a slow client: wait for it, drop it, or stop waiting. Each has its price: idle time, lost work or stale updates.</figcaption></figure>
+<p><strong>FedAsync.</strong> Xie et al. update the global model at every arrival [21]. The server mixes the arriving model into the global one, with a weight that shrinks with its staleness: the number of server updates that took place while the client was training.</p>
+<p><strong>FedBuff.</strong> Updating at every arrival has two drawbacks. A single client moves the global model. And the server handles each update on its own, so secure aggregation, which reveals only sums, cannot protect it. FedBuff, from Meta, stores the arriving updates in a buffer and applies them together once <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> of them are there [22]. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">K = 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> worked well across its authors&#39; benchmarks. An update with staleness <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span> is down-weighted by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mrow><mn>1</mn><mo>+</mo><mi>τ</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{1+\tau}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1156em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8656em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span><span style="top:-2.8256em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1744em;"><span></span></span></span></span></span></span></span></span>. Since the server only needs the sum of the buffer, secure aggregation and differential privacy apply again. Counted in client updates needed to reach a target accuracy, FedBuff was 3.3 times more efficient than synchronous FL, and up to 2.5 times more efficient than FedAsync.</p>
+<p><strong>In production.</strong> Meta&#39;s Papaya system runs FedBuff on millions of phones [2]. In the table above, its asynchronous run was as fast as over-selection, without the bias against slow clients. With many clients training at the same time, asynchronous FL reached the target loss 5 times faster than synchronous FL, with almost 8 times less communication.</p>
+<p><strong>The catch.</strong> Asynchrony does not make slow clients fast. It only stops waiting for them. Their updates arrive stale, computed on a model that the server has already left behind. And fast clients report more often, so the model leans toward their data. Zhang et al. saw this with FedBuff: fast devices took part in many more aggregations than the others, and accuracy dropped [23]. Their fix, TimelyFL, adapts each client&#39;s workload so that more clients report in time. Chang et al. call the effect heterogeneity amplification [24]. A study at Google found that FedAvg, FedAdam and FedBuff all struggle to learn from clients that report with long delays [25].</p>
+<p>Theory caught up only recently. Ringleader ASGD, presented at ICLR 2026, is the first asynchronous method proven to reach optimal time complexity when workers differ in both speed and data [26]. It collects at least one gradient from every worker before each batch of updates, and no worker sits idle in the meantime.</p>
+<h2 id="make-up-for-the-missing">Make up for the missing <a class="heading-anchor" href="#make-up-for-the-missing" aria-label="Link to this section">#</a></h2>
+<p>Deadlines, selection and asynchrony all decide who takes part. The last two families accept that some clients will be missing, and they correct for it.</p>
+<p><strong>Reweight.</strong> FedAvg assumes that every device is equally likely to take part in a round and to complete it [3]. When some clients take part more often than others, Wang and Ji show that FedAvg minimizes a different objective from the intended one [27]. Their method, FedAU, estimates how often each client participates, from the average interval between its participations, and weights its update by the inverse. A client that is rarely there counts for more when it is.</p>
+<p><strong>Remember.</strong> MIFA (memory-augmented impatient federated averaging) keeps the latest update of every device on the server [28]. When a device is missing, the server uses its stored update instead. The server never waits, and the average stays balanced. The price is memory: one stored update per device. FedAWE and its 2026 successor, FedSWE, avoid this cost. They make up for missed rounds with little extra memory, even when availability patterns change over time [29, 30].</p>
+<p><strong>Day and night.</strong> Availability follows the clock, and so do the data. Local time maps to longitude, so the phones that train at a given hour come mostly from one part of the world [10]. Eichner et al. showed that this cyclic pattern can slow stochastic gradient descent (SGD) down considerably, and that a single shared model cannot escape the slowdown [31]. Their fix is plural: one model per block of the cycle, such as a day model and a night model.</p>
+<p><strong>Plan ahead.</strong> A satellite&#39;s absences are written in its orbit, so the server can plan around them. The satellite FL literature offers three tools [5]. Select the satellites whose next contact window is long enough for a whole round. Let a satellite with no ground station in view relay its update to a neighbor over an inter-satellite link. And fit each satellite&#39;s local work to the energy it has left before the next eclipse.</p>
+<p>FedSpace shows what planning buys [4]. In So et al.&#39;s simulation, synchronous FL needed 45.8 days to train an image classifier, because satellites with few contacts kept the others idle. Fully asynchronous FL did not reach the target accuracy: its updates were too stale. FedSpace computes the future contacts from the orbits and times each aggregation to balance idle satellites against stale updates. It reached the same accuracy 43.1 days sooner than synchronous FL, and 1.7 days sooner than FedBuff. AsyncFLEO moves the server instead. High-altitude platforms (HAPs) act as servers, and stale models are discounted [32].</p>
+<h2 id="the-same-problem-in-data-centers">The same problem in data centers <a class="heading-anchor" href="#the-same-problem-in-data-centers" aria-label="Link to this section">#</a></h2>
+<p>The previous post showed how the tools of FL now train large language models (LLMs) across data centers. The stragglers came along. At that scale, hardware failures are routine, and in classic data-parallel training a single failure or a single slow machine can stall the whole system [33].</p>
+<p>Liu et al. studied asynchronous local SGD, the data-center name of asynchronous FedAvg, for language models [34]. Done naively, it needed more steps than the synchronous version, although it updated the global model more often. The main culprit was server momentum applied to stale updates. The fix should look familiar: a delayed momentum update, and fewer local steps for slower workers. With both, asynchronous training matched synchronous training per update and beat it on the clock.</p>
+<p>Decoupled DiLoCo (April 2026) turns these ideas into a full system [33]. Learners train on their own. A central synchronizer merges their updates as soon as a minimum quorum has reported, waits a short grace window for latecomers when time allows, and weights each learner by the number of tokens it has processed. The authors name the FL roots themselves: the quorum is analogous to the over-selection of Bonawitz et al., the token weighting resembles FedNova, and the asynchronous design is close to Papaya. Under an aggressive rate of simulated hardware failures, 88% of the cluster kept doing useful work, against 58% for data-parallel training that carries on without its failed chips.</p>
+<h2 id="the-reality-check">The reality check <a class="heading-anchor" href="#the-reality-check" aria-label="Link to this section">#</a></h2>
+<p><strong>Slow clients are often simulated badly.</strong> Many papers count rounds and model slow clients with random delays. FedScale showed that benchmarks without real device traces give overly optimistic results [35], and the smartphone study above measured the gap [7]. Random delays also miss the link between a device&#39;s speed and its data, which is where the bias comes from [2, 11].</p>
+<p><strong>Fast and fair pull apart.</strong> With over-selection, synchronous FL resists stragglers. Without it, synchronous FL is unbiased. Huba et al. conclude that it cannot be both [2]. Deadlines, tiers and utility-based selection all push toward the users who own good devices. So report accuracy for the slow clients too, not only the average.</p>
+<p><strong>Slow and missing clients strain the privacy tools.</strong> Secure aggregation must survive dropouts, and in the classic protocols the cost of doing so grows with the number of dropped users [36]. Asynchronous FL asks for more: Papaya runs its asynchronous secure aggregation inside a trusted execution environment (TEE) [2]. Differential privacy works best when each round is a uniformly random sample of the clients, which a server cannot guarantee when clients come and go. DP-FTRL, a differentially private version of the follow-the-regularized-leader algorithm, was designed to work without this assumption [37].</p>
+<p><strong>Absent is not slow.</strong> A slow client delays its update. An unavailable client pauses altogether, and asynchronous FL alone does not bring it back. Garg et al. treat availability as a first-class signal in their orchestrator, FeLiX. On traces with low availability, they report up to 2.37 times less wall-clock time to a target accuracy than synchronous and asynchronous baselines [38].</p>
+<p><strong>Every fix is a trade.</strong> Deadlines waste work and bias the model. Selection trades diversity for speed. Lighter jobs complicate the aggregation. Asynchrony brings staleness. Reweighting and memory need estimates or storage. Planning needs absences that can be predicted. The right mix depends on who the clients are: phones that may never come back, hospitals that always do, or satellites that come back on schedule.</p>
+<h2 id="what-to-remember">What to remember <a class="heading-anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Key takeaways</strong></p>
+<ul>
+<li>Clients let a round down in three ways: they are slow, they drop out, or they are absent. Phones do all three. Satellites are absent on schedule.</li>
+<li>A synchronous round lasts as long as its slowest client. The right metric is the wall-clock time to a target accuracy, not the number of rounds.</li>
+<li>Deadlines and over-selection are the standard answer. They waste the work of late clients, and they bias the model, because slow clients hold different data.</li>
+<li>Better answers pick clients on purpose, give slow clients a lighter job (fewer steps, a narrower model, a lower LoRA rank), or stop waiting with buffered asynchronous aggregation.</li>
+<li>Asynchronous FL is fast and runs in production. But its updates arrive stale, and fast clients weigh more.</li>
+<li>Missing clients can be corrected for, by reweighting or by memory. Predictable absences, as in satellite constellations, can be planned around.</li>
+<li>The same problem, with the same fixes, now shows up when LLMs are trained across data centers.</li>
+</ul>
+</blockquote>
+<h2 id="going-further">Going further <a class="heading-anchor" href="#going-further" aria-label="Link to this section">#</a></h2>
+<p>For how system constraints bias FL, read Kairouz et al. [10]. For the view from production, read Bonawitz et al. [3] and Papaya [2]. For surveys, see Xu et al. on asynchronous FL [39] and Fu et al. on client selection [40]. For satellites, see the satellite intelligence survey [5].</p>
+<h2 id="references">References <a class="heading-anchor" href="#references" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>T. Li, A. K. Sahu, A. Talwalkar, and V. Smith, &quot;Federated learning: challenges, methods, and future directions,&quot; <em>IEEE Signal Processing Magazine</em>, vol. 37, no. 3, 2020. <a href="https://arxiv.org/abs/1908.07873">arXiv:1908.07873</a></li>
+<li>D. Huba, J. Nguyen, K. Malik, R. Zhu, M. Rabbat, A. Yousefpour, C.-J. Wu, H. Zhan, P. Ustinov, H. Srinivas, K. Wang, A. Shoumikhin, J. Min, and M. Malek, &quot;Papaya: practical, private, and scalable federated learning,&quot; in <em>Proc. MLSys</em>, 2022. <a href="https://arxiv.org/abs/2111.04877">arXiv:2111.04877</a></li>
+<li>K. Bonawitz, H. Eichner, W. Grieskamp, D. Huba, A. Ingerman, V. Ivanov, C. Kiddon, J. Konečný, S. Mazzocchi, H. B. McMahan, T. Van Overveldt, D. Petrou, D. Ramage, and J. Roselander, &quot;Towards federated learning at scale: system design,&quot; in <em>Proc. MLSys</em>, 2019. <a href="https://arxiv.org/abs/1902.01046">arXiv:1902.01046</a></li>
+<li>J. So, K. Hsieh, B. Arzani, S. Noghabi, S. Avestimehr, and R. Chandra, &quot;FedSpace: an efficient federated learning framework at satellites and ground stations,&quot; preprint, 2022. <a href="https://arxiv.org/abs/2202.01267">arXiv:2202.01267</a></li>
+<li>Z. Lin, Z. Wang, Y. Zhang, Y. Wang, O. Aouedi, Z. Fang, J. Xu, J. Yang, V. N. Ha, Y. Liu, M.-S. Alouini, and S. Chatzinotas, &quot;Satellite intelligence: distributed training, collaborative inference, and LLM adaptation in LEO constellations,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2610.35282">arXiv:2610.35282</a></li>
+<li>N. Razmi, B. Matthiesen, A. Dekorsy, and P. Popovski, &quot;Ground-assisted federated learning in LEO satellite constellations,&quot; <em>IEEE Wireless Communications Letters</em>, vol. 11, no. 4, pp. 717–721, 2022. <a href="https://arxiv.org/abs/2109.01348">arXiv:2109.01348</a></li>
+<li>C. Yang, Q. Wang, M. Xu, Z. Chen, K. Bian, Y. Liu, and X. Liu, &quot;Characterizing impacts of heterogeneity in federated learning upon large-scale smartphone data,&quot; in <em>Proc. The Web Conference (WWW)</em>, 2021. <a href="https://arxiv.org/abs/2006.06983">arXiv:2006.06983</a></li>
+<li>T. Nishio and R. Yonetani, &quot;Client selection for federated learning with heterogeneous resources in mobile edge,&quot; in <em>Proc. IEEE ICC</em>, 2019. <a href="https://arxiv.org/abs/1804.08333">arXiv:1804.08333</a></li>
+<li>T. Li, A. K. Sahu, M. Zaheer, M. Sanjabi, A. Talwalkar, and V. Smith, &quot;Federated optimization in heterogeneous networks,&quot; in <em>Proc. MLSys</em>, 2020. <a href="https://arxiv.org/abs/1812.06127">arXiv:1812.06127</a></li>
+<li>P. Kairouz, H. B. McMahan, et al., &quot;Advances and open problems in federated learning,&quot; <em>Foundations and Trends in Machine Learning</em>, vol. 14, no. 1–2, 2021. <a href="https://arxiv.org/abs/1912.04977">arXiv:1912.04977</a></li>
+<li>K. Maeng, H. Lu, L. Melis, J. Nguyen, M. Rabbat, and C.-J. Wu, &quot;Towards fair federated recommendation learning: characterizing the inter-dependence of system and data heterogeneity,&quot; in <em>Proc. ACM RecSys</em>, 2022. <a href="https://arxiv.org/abs/2206.02633">arXiv:2206.02633</a></li>
+<li>F. Lai, X. Zhu, H. V. Madhyastha, and M. Chowdhury, &quot;Oort: efficient federated learning via guided participant selection,&quot; in <em>Proc. USENIX OSDI</em>, 2021. <a href="https://arxiv.org/abs/2010.06081">arXiv:2010.06081</a></li>
+<li>Z. Chai, A. Ali, S. Zawad, S. Truex, A. Anwar, N. Baracaldo, Y. Zhou, H. Ludwig, F. Yan, and Y. Cheng, &quot;TiFL: a tier-based federated learning system,&quot; in <em>Proc. ACM HPDC</em>, 2020. <a href="https://arxiv.org/abs/2001.09249">arXiv:2001.09249</a></li>
+<li>J. Wang, Q. Liu, H. Liang, G. Joshi, and H. V. Poor, &quot;Tackling the objective inconsistency problem in heterogeneous federated optimization,&quot; in <em>Proc. NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2007.07481">arXiv:2007.07481</a></li>
+<li>E. Diao, J. Ding, and V. Tarokh, &quot;HeteroFL: computation and communication efficient federated learning for heterogeneous clients,&quot; in <em>Proc. ICLR</em>, 2021. <a href="https://arxiv.org/abs/2010.01264">arXiv:2010.01264</a></li>
+<li>S. Horváth, S. Laskaridis, M. Almeida, I. Leontiadis, S. I. Venieris, and N. D. Lane, &quot;FjORD: fair and accurate federated learning under heterogeneous targets with ordered dropout,&quot; in <em>Proc. NeurIPS</em>, 2021. <a href="https://arxiv.org/abs/2102.13451">arXiv:2102.13451</a></li>
+<li>S. Alam, L. Liu, M. Yan, and M. Zhang, &quot;FedRolex: model-heterogeneous federated learning with rolling sub-model extraction,&quot; in <em>Proc. NeurIPS</em>, 2022. <a href="https://arxiv.org/abs/2212.01548">arXiv:2212.01548</a></li>
+<li>J. Bai, D. Chen, B. Qian, L. Yao, and Y. Li, &quot;Federated fine-tuning of large language models under heterogeneous tasks and client resources,&quot; in <em>Proc. NeurIPS</em>, 2024. <a href="https://arxiv.org/abs/2402.11505">arXiv:2402.11505</a></li>
+<li>Y. J. Cho, L. Liu, Z. Xu, A. Fahrezi, and G. Joshi, &quot;Heterogeneous LoRA for federated fine-tuning of on-device foundation models,&quot; in <em>Proc. EMNLP</em>, 2024. <a href="https://arxiv.org/abs/2401.06432">arXiv:2401.06432</a></li>
+<li>Z. Wang, Z. Shen, Y. He, G. Sun, H. Wang, L. Lyu, and A. Li, &quot;FLoRA: federated fine-tuning large language models with heterogeneous low-rank adaptations,&quot; in <em>Proc. NeurIPS</em>, 2024. <a href="https://arxiv.org/abs/2409.05976">arXiv:2409.05976</a></li>
+<li>C. Xie, S. Koyejo, and I. Gupta, &quot;Asynchronous federated optimization,&quot; preprint, 2019. <a href="https://arxiv.org/abs/1903.03934">arXiv:1903.03934</a></li>
+<li>J. Nguyen, K. Malik, H. Zhan, A. Yousefpour, M. Rabbat, M. Malek, and D. Huba, &quot;Federated learning with buffered asynchronous aggregation,&quot; in <em>Proc. AISTATS</em>, 2022. <a href="https://arxiv.org/abs/2106.06639">arXiv:2106.06639</a></li>
+<li>T. Zhang, L. Gao, S. Lee, M. Zhang, and S. Avestimehr, &quot;TimelyFL: heterogeneity-aware asynchronous federated learning with adaptive partial training,&quot; in <em>Proc. IEEE/CVF CVPR Workshops</em>, 2023. <a href="https://arxiv.org/abs/2304.06947">arXiv:2304.06947</a></li>
+<li>X. Chang, M. Yao, S. V. Krishnamurthy, C. R. Shelton, A. Chakraborty, A. Swami, S. Oymak, and A. Roy-Chowdhury, &quot;Mitigating participation imbalance bias in asynchronous federated learning,&quot; preprint, 2025. <a href="https://arxiv.org/abs/2511.19066">arXiv:2511.19066</a></li>
+<li>A. Hard, A. M. Girgis, E. Amid, S. Augenstein, L. McConnaughey, R. Mathews, and R. Anil, &quot;Learning from straggler clients in federated learning,&quot; preprint, 2024. <a href="https://arxiv.org/abs/2403.09086">arXiv:2403.09086</a></li>
+<li>A. Maranjyan and P. Richtárik, &quot;Ringleader ASGD: the first asynchronous SGD with optimal time complexity under data heterogeneity,&quot; in <em>Proc. ICLR</em>, 2026. <a href="https://arxiv.org/abs/2509.22860">arXiv:2509.22860</a></li>
+<li>S. Wang and M. Ji, &quot;A lightweight method for tackling unknown participation statistics in federated averaging,&quot; in <em>Proc. ICLR</em>, 2024. <a href="https://arxiv.org/abs/2306.03401">arXiv:2306.03401</a></li>
+<li>X. Gu, K. Huang, J. Zhang, and L. Huang, &quot;Fast federated learning in the presence of arbitrary device unavailability,&quot; in <em>Proc. NeurIPS</em>, 2021. <a href="https://arxiv.org/abs/2106.04159">arXiv:2106.04159</a></li>
+<li>M. Xiang, S. Ioannidis, E. Yeh, C. Joe-Wong, and L. Su, &quot;Efficient federated learning against heterogeneous and non-stationary client unavailability,&quot; in <em>Proc. NeurIPS</em>, 2024. <a href="https://arxiv.org/abs/2409.17446">arXiv:2409.17446</a></li>
+<li>M. Xiang, S. Ioannidis, E. Yeh, C. Joe-Wong, and L. Su, &quot;Resilience beyond stationary client unavailability: unlocking efficient and unbiased federated learning,&quot; <em>Journal of Machine Learning Research</em>, vol. 27, no. 173, 2026. <a href="https://arxiv.org/abs/2609.04763">arXiv:2609.04763</a></li>
+<li>H. Eichner, T. Koren, H. B. McMahan, N. Srebro, and K. Talwar, &quot;Semi-cyclic stochastic gradient descent,&quot; in <em>Proc. ICML</em>, 2019. <a href="https://arxiv.org/abs/1904.10120">arXiv:1904.10120</a></li>
+<li>M. Elmahallawy and T. Luo, &quot;AsyncFLEO: asynchronous federated learning for LEO satellite constellations with high-altitude platforms,&quot; in <em>Proc. IEEE BigData</em>, 2022. <a href="https://arxiv.org/abs/2212.11522">arXiv:2212.11522</a></li>
+<li>A. Douillard, K. Rush, Y. Donchev, Z. Charles, et al. (Decoupled DiLoCo Team, Google DeepMind and Google Research), &quot;Decoupled DiLoCo for resilient distributed pre-training,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2604.21428">arXiv:2604.21428</a></li>
+<li>B. Liu, R. Chhaparia, A. Douillard, S. Kale, A. A. Rusu, J. Shen, A. Szlam, and M. Ranzato, &quot;Asynchronous local-SGD training for language modeling,&quot; preprint, 2024. <a href="https://arxiv.org/abs/2401.09135">arXiv:2401.09135</a></li>
+<li>F. Lai, Y. Dai, S. S. Singapuram, J. Liu, X. Zhu, H. V. Madhyastha, and M. Chowdhury, &quot;FedScale: benchmarking model and system performance of federated learning at scale,&quot; in <em>Proc. ICML</em>, 2022. <a href="https://arxiv.org/abs/2105.11367">arXiv:2105.11367</a></li>
+<li>J. So, C. He, C.-S. Yang, S. Li, Q. Yu, R. E. Ali, B. Guler, and S. Avestimehr, &quot;LightSecAgg: a lightweight and versatile design for secure aggregation in federated learning,&quot; in <em>Proc. MLSys</em>, 2022. <a href="https://arxiv.org/abs/2109.14236">arXiv:2109.14236</a></li>
+<li>P. Kairouz, B. McMahan, S. Song, O. Thakkar, A. Thakurta, and Z. Xu, &quot;Practical and private (deep) learning without sampling or shuffling,&quot; in <em>Proc. ICML</em>, 2021. <a href="https://arxiv.org/abs/2103.00039">arXiv:2103.00039</a></li>
+<li>D. Garg, N. Lakhani, D. Sanyal, M. Lee, A. Tumanov, and A. Gavrilovska, &quot;Robust federated learning under real-world client churn,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2607.06979">arXiv:2607.06979</a></li>
+<li>C. Xu, Y. Qu, Y. Xiang, and L. Gao, &quot;Asynchronous federated learning on heterogeneous devices: a survey,&quot; <em>Computer Science Review</em>, vol. 50, art. 100595, 2023. <a href="https://arxiv.org/abs/2109.04269">arXiv:2109.04269</a></li>
+<li>L. Fu, H. Zhang, G. Gao, M. Zhang, and X. Liu, &quot;Client selection in federated learning: principles, challenges, and opportunities,&quot; <em>IEEE Internet of Things Journal</em>, vol. 10, no. 24, pp. 21811–21819, 2023. <a href="https://arxiv.org/abs/2211.01549">arXiv:2211.01549</a></li>
+</ol>
+
+  </div>
+  <footer class="post-footer">
+    <div class="post-actions">
+      <p class="post-share">
+        <span class="post-actions__label">Share</span>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faouedions11.github.io%2Fblog%2F2026%2Fslow-and-missing-clients-when-the-round-cannot-wait.html" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="https://x.com/intent/post?url=https%3A%2F%2Faouedions11.github.io%2Fblog%2F2026%2Fslow-and-missing-clients-when-the-round-cannot-wait.html&amp;text=Slow%20and%20missing%20clients%3A%20when%20the%20round%20cannot%20wait" target="_blank" rel="noopener">X</a><span class="dot" aria-hidden="true" data-copy-link-dot hidden>·</span><button type="button" class="post-share__copy" data-copy-link="https://aouedions11.github.io/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html" hidden>Copy link</button>
+      </p>
+      <p class="post-follow">
+        <span class="post-actions__label">Follow</span>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="mailto:ons.aouedi@uni.lu">Email</a>
+      </p>
+    </div>
+    <details class="post-cite">
+      <summary>Cite this post</summary>
+      <div class="code-block" data-lang="bibtex"><pre><code>@misc{aouedi2026slow,
+  author       = {Aouedi, Ons},
+  title        = {{Slow and missing clients: when the round cannot wait}},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://aouedions11.github.io/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html}},
+  note         = {Blog post}
+}</code></pre></div>
+    </details>
+    <div class="author-card">
+      <img src="/images/profile-540.jpg" alt="" width="72" height="72" loading="lazy">
+      <div>
+        <h2>Dr. Ons Aouedi</h2>
+        <p>Research Scientist at SnT (SIGCOM), University of Luxembourg. Working on federated learning, machine learning, and AI for networks and IoT.</p>
+        <p class="author-card__links"><a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><span class="dot" aria-hidden="true">·</span><a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub</a><span class="dot" aria-hidden="true">·</span><a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate</a><span class="dot" aria-hidden="true">·</span><a href="mailto:ons.aouedi@uni.lu">Email</a></p>
+      </div>
+    </div>
+    <section class="read-next">
+      <h2>Read next</h2>
+      <div class="read-next__grid">
+        <a class="read-next__card" href="/blog/2026/communication-cost-fewer-and-smaller-updates.html">
+          <span class="read-next__meta"><time datetime="2026-12-07">Dec 7, 2026</time><span>Article</span></span>
+          <strong>Communication cost: fewer and smaller updates</strong>
+          <span class="read-next__desc">Why communication is the bottleneck of federated learning, how to send fewer and smaller updates, and how…</span>
+        </a>
+        <a class="read-next__card" href="/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html">
+          <span class="read-next__meta"><time datetime="2026-12-05">Dec 5, 2026</time><span>Article</span></span>
+          <strong>Non-IID data: when every client sees a different world</strong>
+          <span class="read-next__desc">Why federated averaging struggles when clients hold different data, how papers simulate it, which fixes…</span>
+        </a>
+        <a class="read-next__card" href="/blog/2026/federated-learning-move-the-model-not-the-data.html">
+          <span class="read-next__meta"><time datetime="2026-11-21">Nov 21, 2026</time><span>Quick Note</span></span>
+          <strong>Federated learning: move the model, not the data</strong>
+          <span class="read-next__desc">What federated learning is, how one training round works, the main types and architectures, and the seven…</span>
+        </a>
+      </div>
+    </section>
+    <p class="post-nav"><a href="/blog/">← All posts</a></p>
+  </footer>
+</article>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="footer-name" href="/">Ons Aouedi</a>
+        <p class="footer-tagline">Federated learning and time-series foundation models, built from scratch</p>
+        <p><a href="mailto:ons.aouedi@uni.lu">ons.aouedi@uni.lu</a></p>
+      </div>
+      <nav class="footer-col" aria-label="Blog">
+        <h2>Blog</h2>
+        <ul>
+          <li><a href="/blog/">All posts</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Site">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/video.html">Talks</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-top"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
+    <div class="footer-bottom">
+      <nav class="footer-social" aria-label="Profiles">
+        <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      </nav>
+      <p class="footer-meta">© 2026 Ons Aouedi<span class="dot" aria-hidden="true">·</span>Research blog</p>
+    </div>
+  </div>
+</footer>
+<script src="/js/theme.js?v=09b77e78" defer></script>
+<script src="/js/site.js?v=5bc1c21b" defer></script>
+</body>
+</html>
