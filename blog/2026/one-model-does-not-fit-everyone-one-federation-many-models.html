@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One model does not fit everyone: one federation, many models | Dr. Ons Aouedi</title>
+  <meta name="description" content="Why a single global model fails some clients, and how fine-tuning, shared representations, client clusters and personal adapters give each client a model of its own without losing what the federation learned.">
+  <meta name="author" content="Dr. Ons Aouedi">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://aouedions11.github.io/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dr. Ons Aouedi">
+  <meta property="og:title" content="One model does not fit everyone: one federation, many models">
+  <meta property="og:description" content="Why a single global model fails some clients, and how fine-tuning, shared representations, client clusters and personal adapters give each client a model of its own without losing what the federation learned.">
+  <meta property="og:url" content="https://aouedions11.github.io/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html">
+  <meta property="og:image" content="https://aouedions11.github.io/images/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="One model does not fit everyone: one federation, many models">
+  <meta name="twitter:description" content="Why a single global model fails some clients, and how fine-tuning, shared representations, client clusters and personal adapters give each client a model of its own without losing what the federation learned.">
+  <meta name="twitter:image" content="https://aouedions11.github.io/images/og-card.jpg">
+  <meta property="article:published_time" content="2026-12-21T00:00:00Z">
+  <meta property="article:author" content="Dr. Ons Aouedi">
+  <meta property="article:tag" content="Federated learning">
+  <meta property="article:tag" content="Personalized federated learning">
+  <meta property="article:tag" content="Personalization">
+  <meta property="article:tag" content="Clustered federated learning">
+  <meta property="article:tag" content="Fine-tuning">
+  <meta property="article:tag" content="LoRA">
+  <link rel="alternate" type="application/rss+xml" title="Dr. Ons Aouedi RSS feed" href="https://aouedions11.github.io/rss_feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="https://aouedions11.github.io/llms.txt">
+  <link rel="alternate" type="text/plain" title="LLMs Full Index" href="https://aouedions11.github.io/llms-full.txt">
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+  <link rel="stylesheet" href="/style.css?v=701f1a14">
+  <link rel="stylesheet" href="/css/blog.css?v=52ec07a7">
+  <link rel="stylesheet" href="/css/katex/katex.min.css">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R3BGV1BGYG"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-R3BGV1BGYG');</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"One model does not fit everyone: one federation, many models","description":"Why a single global model fails some clients, and how fine-tuning, shared representations, client clusters and personal adapters give each client a model of its own without losing what the federation learned.","url":"https://aouedions11.github.io/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html","mainEntityOfPage":"https://aouedions11.github.io/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Person","name":"Dr. Ons Aouedi","url":"https://aouedions11.github.io/"},"keywords":"Federated learning, Personalized federated learning, Personalization, Clustered federated learning, Fine-tuning, LoRA, Federated Learning, Machine Learning, Foundation Models","image":"https://aouedions11.github.io/images/og-card.jpg","wordCount":5275}</script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="header-util">
+    <nav class="util-nav" aria-label="Profiles and contact">
+      <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a class="util-nav__contact" href="mailto:ons.aouedi@uni.lu">Contact</a>
+    </nav>
+  </div>
+  <div class="header-content">
+    <a class="brand" href="/"><svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 17 7.5 8M16 17l9.5-6M16 17l-2.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle class="brand__node" cx="7.5" cy="8" r="3.2"></circle><circle class="brand__node" cx="25.5" cy="11" r="3.2"></circle><circle class="brand__node" cx="13.5" cy="26.5" r="3.2"></circle><circle cx="16" cy="17" r="4.2" fill="currentColor"></circle></svg>Ons Aouedi</a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/#about">About</a>
+      <a href="/#publications">Publications</a>
+      <a href="/blog/" aria-current="page" class="is-current">Blog</a>
+      <a href="/#experience">Experience</a>
+      <a href="/video.html">Talks</a>
+      <div class="site-nav__extra">
+        <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a class="util-nav__contact" href="mailto:ons.aouedi@uni.lu">Contact</a>
+      </div>
+    </nav>
+    <div class="header-controls">
+      <button type="button" class="icon-button header-search__toggle" data-search-toggle aria-expanded="false" aria-controls="site-search-panel" aria-label="Search the blog" title="Search the blog (press /)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+      <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
+      <button type="button" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="header-search" id="site-search-panel" hidden>
+    <form class="header-search__form" role="search" action="/blog/" method="get">
+      <label for="site-search-input" class="sr-only">Search posts</label>
+      <input id="site-search-input" class="header-search__input" type="search" name="q" placeholder="Search posts by title, tag, or summary…" autocomplete="off" spellcheck="false">
+      <button type="submit" class="sr-only">Search</button>
+    </form>
+    <p class="header-search__status" aria-live="polite"></p>
+    <ul class="header-search__results" id="site-search-results"></ul>
+  </div>
+</header>
+<main id="main" class="blog-container">
+<article class="post has-toc">
+  <header class="post-header">
+    <p class="post-meta">
+      <span class="post-meta__type">Article</span>
+      <time datetime="2026-12-21">December 21, 2026</time>
+      <span>26 min read</span>
+    </p>
+    <h1 class="post-title">One model does not fit everyone: one federation, many models</h1>
+    <p class="post-description">Why a single global model fails some clients, and how fine-tuning, shared representations, client clusters and personal adapters give each client a model of its own without losing what the federation learned.</p>
+    <p class="post-byline">By <a href="/">Dr. Ons Aouedi</a></p>
+    <ul class="post-tags" aria-label="Tags"><li class="post-tag">Federated learning</li><li class="post-tag">Personalized federated learning</li><li class="post-tag">Personalization</li><li class="post-tag">Clustered federated learning</li><li class="post-tag">Fine-tuning</li><li class="post-tag">LoRA</li></ul>
+  </header>
+  <nav class="series-box" aria-label="Series: Federated learning, challenge by challenge">
+    <p class="series-box__title"><a href="/blog/#series-fl-challenges">Federated learning, challenge by challenge</a></p>
+    <p class="series-box__part">Part 5 of 8</p>
+    <p class="series-box__nav"><a class="series-box__prev" href="/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html">← Part 4: Slow and missing clients: when the round cannot wait</a></p>
+    <p class="series-box__all"><a href="/blog/#series-fl-challenges">All parts of the series</a></p>
+  </nav>
+  
+  
+  <nav class="article-toc" aria-label="On this page">
+    <details open>
+      <summary>On this page</summary>
+      <ol><li><a href="#who-the-global-model-fails">Who the global model fails</a></li><li><a href="#three-starting-points">Three starting points</a></li><li><a href="#adapt-the-global-model">Adapt the global model</a></li><li><a href="#share-a-part-keep-a-part">Share a part, keep a part</a></li><li><a href="#group-the-clients-or-let-them-choose">Group the clients, or let them choose</a></li><li><a href="#personal-adapters-for-foundation-models">Personal adapters for foundation models</a></li><li><a href="#the-reality-check">The reality check</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#going-further">Going further</a></li><li><a href="#references">References</a></li></ol>
+    </details>
+  </nav>
+  <div class="post-content">
+<p>So far, this series has chased one goal: a single global model that works for everyone. Clients with different data, costly communication and slow devices were obstacles on the way. This post questions the goal itself.</p>
+<p>Take a phone keyboard that suggests the next word. A user types &quot;I live in the state of&quot;. The right suggestion depends on who is typing. A single model gives every user the same one, so it is wrong for most of them [1].</p>
+<p>The same happens far from phones. An Earth observation satellite that flies over deserts and one that flies over rice fields do not need the same classifier. In intrusion detection, traffic that is routine on one network is a sign of attack on another.</p>
+<p>Personalized federated learning (FL) keeps the collaboration and drops the single model. Each client gets a model fitted to its own data, built on what all the clients learned together. This post shows who a global model fails, sorts the main ways to personalize it, and checks them against benchmarks and production systems.</p>
+<h2 id="who-the-global-model-fails">Who the global model fails <a class="heading-anchor" href="#who-the-global-model-fails" aria-label="Link to this section">#</a></h2>
+<p>Federated averaging (FedAvg) minimizes a loss averaged over all clients. A good average can hide clients for whom the model is poor.</p>
+<p>Yu et al. took the client&#39;s point of view [2]. They trained a next-word prediction model with FL on the posts of 80,000 Reddit users. Then they compared it, user by user, with the model that each user could train alone on their own posts.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Federated model</th>
+<th>Users better off alone</th>
+<th>Still better off alone after local adaptation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Plain FedAvg</td>
+<td>9.22%</td>
+<td>0.04%</td>
+</tr>
+<tr>
+<td>With differential privacy</td>
+<td>21.16%</td>
+<td>1.85%</td>
+</tr>
+<tr>
+<td>With median aggregation, a defense against attackers</td>
+<td>52.15%</td>
+<td>18.72%</td>
+</tr>
+</tbody></table></div>
+<p>With plain FedAvg, about one user in eleven got a worse model from the federation than from training alone. With differential privacy, which clips each update and adds noise, it was one in five. With a median in place of the average, it was more than half. Both protections limit the influence of unusual clients, and unusual clients are the ones a global model already serves badly.</p>
+<p>The last column is the good news, and the subject of this post. Once users adapted the federated model to their own data, almost all of them were better off than alone.</p>
+<p>Why can a single model fail? The post on data that are not independent and identically distributed (non-IID) listed five ways clients can differ. For some of them, such as different cameras, one model with enough capacity can still serve everyone. One case is different in kind. When the same input calls for different outputs on different clients, no single model can be right for all of them. The keyboard is such a case. Kairouz et al. note that when clients disagree in this way, local models do much better than a shared one [3].</p>
+<p>The previous post had a milder example. Phones that train at night and phones that train during the day hold different data. Eichner et al. proposed a plural answer: one model per block of the day, such as a daytime model and a nighttime model [4].</p>
+<h2 id="three-starting-points">Three starting points <a class="heading-anchor" href="#three-starting-points" aria-label="Link to this section">#</a></h2>
+<p>A client has three options.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Learns from</th>
+<th>Works when</th>
+<th>Fails when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Local model</strong></td>
+<td>Its own data</td>
+<td>The client holds a lot of data</td>
+<td>Data are scarce: the model overfits</td>
+</tr>
+<tr>
+<td><strong>Global model</strong></td>
+<td>Everyone&#39;s data</td>
+<td>Clients are alike</td>
+<td>Clients differ: the model fits the average</td>
+</tr>
+<tr>
+<td><strong>Personalized model</strong></td>
+<td>Everyone&#39;s data, then its own</td>
+<td>Clients differ but have much in common</td>
+<td>The client has too little data to adapt on</td>
+</tr>
+</tbody></table></div>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models/fl-pers-three.jpg"><img src="/images/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models/fl-pers-three.jpg" alt="Three panels, each with the same three clients, which hold different data: a phone, a hospital and a satellite. Local: each client trains a small model of its own, with no link to the others. Global: a server sends the same model to the three clients. Personalized: the server still links the three clients, and each client holds a model with a shared part and a part of its own." loading="lazy" decoding="async"></a><figcaption>Three options for a client: learn alone, share one model with everyone, or keep a personal model built on the shared one.</figcaption></figure>
+<p>Motley, a benchmark from Google and Carnegie Mellon University, measured all three [5]. On handwritten characters (the EMNIST dataset), each client holds about 200 examples, and the test clients had not taken part in training. A model trained on such a client alone reached 59.4% accuracy on average, the FedAvg model 84.4%, and the FedAvg model fine-tuned on the client 90.3%. Clients this small cannot learn alone. Between organizations, the picture can flip. On a vehicle classification task with 23 sensors as clients and about 1,900 examples each, local training reached 93.7%, level with the best federated methods, without sharing anything.</p>
+<p>Theory draws the same map. For smooth, strongly convex losses, Chen et al. proved that the choice is close to an either-or [6]. When the clients&#39; data differ little, FedAvg reaches the best achievable (minimax) rate. When they differ a lot, purely local training does. Personalization has to earn its place in the middle. Their analysis adds that FedAvg followed by local fine-tuning is also optimal, under further conditions.</p>
+<p>Most methods for the middle can be read from one formula. Ditto, by Li et al., gives its simplest form [7]. Each client <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> looks for a personal model <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">v_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><msub><mi>v</mi><mi>k</mi></msub></munder><mtext>  </mtext><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>v</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mfrac><mi>λ</mi><mn>2</mn></mfrac><mtext> </mtext><mo stretchy="false">∥</mo><msub><mi>v</mi><mi>k</mi></msub><mo>−</mo><msup><mi>w</mi><mo lspace="0em" rspace="0em">∗</mo></msup><msup><mo stretchy="false">∥</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\min_{v_k} \; F_k(v_k) + \frac{\lambda}{2}\,\lVert v_k - w^{*} \rVert^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.5559em;vertical-align:-0.8059em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.4em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8059em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">λ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">∥</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∗</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mclose">∥</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
+<p>Here <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the client&#39;s loss on its own data, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mo lspace="0em" rspace="0em">∗</mo></msup></mrow><annotation encoding="application/x-tex">w^{*}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∗</span></span></span></span></span></span></span></span></span></span></span></span> is the global model. The parameter <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> is a dial. With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>, each client trains alone. As <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> grows, the personal models are pulled toward the global one, and in the limit they all equal it. The formula looks like FedProx, seen in the post on non-IID data. The difference is in what is kept. FedProx uses the pull to build one global model. Ditto keeps the pulled local model as its result.</p>
+<p>The families below set this dial in different ways. Some choose how far a client may move from the global model. Others choose which part of the model is shared, or with whom.</p>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models/fl-pers-fixes.jpg"><img src="/images/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models/fl-pers-fixes.jpg" alt="The federated learning round: a server at the top and four clients at the bottom (two phones, a hospital and a satellite). Six numbered green tags show where each family of methods acts: fine-tune the global model at the first phone, stay close to the global model on a spring that links the hospital&#39;s model to the server, share a part and keep a part at a model drawn in two colors, group similar clients at a dashed outline around the two phones, learn whom to learn from on a dotted link between the hospital and the satellite, and personal adapters at a small block attached to a large model next to the satellite." loading="lazy" decoding="async"></a><figcaption>Six ways to personalize, placed where they act in the round.</figcaption></figure>
+<h2 id="adapt-the-global-model">Adapt the global model <a class="heading-anchor" href="#adapt-the-global-model" aria-label="Link to this section">#</a></h2>
+<p><strong>Fine-tune it.</strong> The simplest method changes nothing in the training. Each client takes the final global model and runs a few more steps of stochastic gradient descent (SGD) on its own data. Google evaluated this on the next-word model of its phone keyboard, with reports from hundreds of thousands of devices [8]. With the best settings, the mean prediction accuracy rose from 16.6% to 19%, and 47% of the users gained at least two points. The users whom the global model served worst gained the most. Apple built its federated system for the same purpose at first: to evaluate and tune on-device personalization, for news and for speech recognition [9].</p>
+<p>There is a reason why fine-tuning works so well. FedAvg can be read as a meta-learning algorithm, a method that looks for a model that adapts fast [10]. Jiang et al. found that a model trained with FedAvg is much easier to personalize than the same model trained in a data center. Per-FedAvg makes this goal explicit. It searches for a starting point from which one or a few gradient steps give each user a good model [11]. Collins et al. add a second reason [12]. In a linear setting, they proved that FedAvg&#39;s local steps recover the representation that the clients have in common, and that one local step per round is not enough for it.</p>
+<p><strong>Stay close to it.</strong> Fine-tuning on little data overfits, and only early stopping holds the model back. The second family adds the pull of the formula above. Ditto trains each personal model next to the global one, with the pull switched on [7]. pFedMe decouples the two with Moreau envelopes [13]. Hanzely and Richtárik put the trade-off between local and global models into one objective, and proved a link with an earlier post: with their method, the more personal the models, the fewer communication rounds are needed [14]. Adaptive personalized FL (APFL) mixes instead of pulling. Each client blends a local and a global model, and learns its own mixing weight [15]. The price is memory. A device that keeps a full personal model next to the global one needs twice the space [16].</p>
+<h2 id="share-a-part-keep-a-part">Share a part, keep a part <a class="heading-anchor" href="#share-a-part-keep-a-part" aria-label="Link to this section">#</a></h2>
+<p>A model does not have to be personal as a whole. The third family cuts it in two. One part is averaged by the server. The other never leaves the client.</p>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models/fl-pers-split.jpg"><img src="/images/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models/fl-pers-split.jpg" alt="Four small neural networks drawn as stacks of layers, with shared layers in amber and personal layers in lavender. Personal head: only the last layer is lavender. Personal entry: only the first layers are lavender. Personal normalization: thin lavender layers alternate with amber ones. Personal adapter: all layers are amber, with a small lavender block attached on the side." loading="lazy" decoding="async"></a><figcaption>Which part of the model stays on the client: the head, the first layers, the normalization layers, or an adapter.</figcaption></figure>
+<p><strong>A personal head.</strong> FedPer shares the first layers and keeps the last ones, classifier included, on each device [17]. FedRep spells out the assumption: clients share a representation, and their differences sit mostly in the labels [18]. So each client fits a small personal head with many local steps for every update of the shared body. FedBABU goes further. During federated training, the head stays at its random initialization, and each client fine-tunes it at the end [19].</p>
+<p><strong>A personal entry.</strong> LG-FedAvg does the reverse. Each device keeps its own first layers, which learn a local representation, and shares the layers above them [20]. FedBN, seen in the post on non-IID data, keeps only the batch-normalization layers local [21].</p>
+<p><strong>Two heads.</strong> A head fitted to a client&#39;s own mix of classes is good for that client today, and poor as a general model. FedRoD trains two predictors on one shared body: a generic one, with a loss that corrects for class imbalance, and a personal one on top of it [22].</p>
+<p>How much has to be personal? Not much. Pillutla et al., from the University of Washington and Meta, compared partial and full personalization [16]. On next-word prediction with StackOverflow posts, the global model reached 23.82% accuracy and a fully personalized one 25.21%. Personalizing the output layer alone recovered nearly 90% of that gap. Small adapter modules, 1.2% of the parameters, recovered 72%. On landmark recognition, personal adapters even beat full personalization by 3.5 points.</p>
+<p>The split also fits production. On phones, a client is rarely selected twice, so a personal part stored on the device goes stale, and most devices never train one. Federated Reconstruction, from Google, rebuilds the personal part from scratch whenever it is needed, from the shared part and the local data [23]. It ran in a keyboard application with hundreds of millions of devices. Each user&#39;s embedding stayed on the phone, and the click-through rate of sticker and GIF suggestions rose by 29.3%.</p>
+<p><strong>A personal memory.</strong> kNN-Per shares the whole model and adds a memory. Each client stores the features that the global model computes for its own examples, and blends the global prediction with a vote of the k nearest neighbors (kNN) among them [24].</p>
+<h2 id="group-the-clients-or-let-them-choose">Group the clients, or let them choose <a class="heading-anchor" href="#group-the-clients-or-let-them-choose" aria-label="Link to this section">#</a></h2>
+<p>A model per client is one extreme. Often a model per group of similar clients is enough, and a group has more data than any of its members.</p>
+<p><strong>Clusters.</strong> Clustered FL, by Sattler et al., starts from a converged global model [25]. It compares the clients&#39; updates by cosine similarity, splits the clients in two groups where the updates disagree, and repeats inside each group. The iterative federated clustering algorithm (IFCA) keeps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> models from the start [26]. The server sends all of them, and each client updates the one with the lowest loss on its own data. HypCluster works the same way [1]. The daytime and nighttime models of the previous post are clusters set by the clock.</p>
+<p>A 2026 survey sorts clustering methods by who decides [27]. The server can decide, from the updates it receives. The clients can decide, from their own losses. Or the clients can share extra metadata, and the server groups them from it. The survey notes that theory papers favor the first two, which reveal less, while applied papers mostly use metadata.</p>
+<p>Clusters have a cost. IFCA sends <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> models where FedAvg sends one. Clusters can also collapse. In Motley, the larger of two clusters held between 53% and 92% of the clients, and the clustered models did about as well as a plain ensemble of FedAvg models [5].</p>
+<p>In a satellite constellation, the groups come from geometry. Each orbit follows its own ground track, so its satellites see the same regions. FedOrbit, a 2026 preprint, keeps a personal feature extractor per orbit and pulls it toward the global one, at a rate set by how much the orbits&#39; classes overlap [28]. Its authors state the trade-off of this whole post in one sentence: a global model performs poorly when orbits see disjoint classes, and strong personalization is too much when they overlap. ALANINE removes the server. Satellites exchange models with their neighbors, and each keeps a personalized, pruned model [29].</p>
+<p><strong>Learned collaboration.</strong> Groups do not have to be disjoint. Federated multi-task learning treats each client as a task of its own and learns how the tasks relate. MOCHA was the first such method built to survive stragglers and dropped devices [30]. FedAMP keeps one model per client on the server, and lets clients with similar models influence each other more [31]. FedEM assumes that each client&#39;s data is a mixture of a few underlying distributions. It learns one shared model per distribution and, for each client, its own mixing weights [32]. pFedHN trains a hypernetwork on the server. It takes a small vector that describes a client and outputs the weights of that client&#39;s model [33]. A new client only has to learn its vector.</p>
+<p><strong>Different architectures.</strong> Sometimes clients cannot even share an architecture, because their hardware differs or because each one designed its own model. Averaging weights is then impossible. FedMD exchanges predictions on a public dataset instead [34], and FedProto exchanges one prototype vector per class [35].</p>
+<h2 id="personal-adapters-for-foundation-models">Personal adapters for foundation models <a class="heading-anchor" href="#personal-adapters-for-foundation-models" aria-label="Link to this section">#</a></h2>
+<p>Fine-tuning a foundation model changes the scale of the question. Nobody wants one copy of a model with billions of weights per client. But the earlier posts showed that clients train only the small matrices of low-rank adaptation (LoRA), and a personal adapter is cheap. The split returns, inside the adapter.</p>
+<p>LoRA writes a weight update as the product of two small matrices, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>. FedSA-LoRA shares <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and keeps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> on each client [36]. Its authors observed that, after local training, the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> matrices of different clients resemble each other more than the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> matrices do. They concluded that <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> carries general knowledge and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> client-specific knowledge. A 2026 preprint disputes this reading: the resemblance comes largely from the common initialization, and it falls to near-random levels when clients start from different ones [37]. What federated LoRA should share is still an open question.</p>
+<p>Other designs give each client two adapters. FedDPA trains a global and a local adapter and weights them input by input [38]. FedALT keeps the client&#39;s own LoRA apart from a second one, the average of all the other clients, and learns how to mix them [39]. HiLoRA adds a level in between: one adapter for everyone, one per cluster of clients, one per client [40]. Co-LoRA lets clients with different model families learn from each other [41]. FedP²EFT personalizes the structure itself. It learns, for each client, which layers get an adapter and at which rank [42]. The previous post chose ranks to fit a device&#39;s capacity. Here they fit its data. On a satellite they must fit both: the choice of adapter has to weigh data heterogeneity against onboard resources [43].</p>
+<p>The newest route leaves the weights alone. A December 2026 survey by Qiao et al. follows personalization from fine-tuning to what it calls non-parametric adaptation [44]. Clients of the same frozen model keep their own prompts, memory and skills, and exchange what can be shared.</p>
+<p>Foundation models also bring a warning. A personalized model that the server cannot inspect is hard to audit. Oh and Bui describe silent failures, such as amplified bias or eroded alignment, that stay hidden because FL limits what anyone can see of the model&#39;s behavior [45].</p>
+<h2 id="the-reality-check">The reality check <a class="heading-anchor" href="#the-reality-check" aria-label="Link to this section">#</a></h2>
+<p><strong>Fine-tuning is hard to beat.</strong> Two benchmarks compared many personalized methods under equal conditions. Neither found a method that wins everywhere [46, 47]. Matsuda et al. found that plain FedAvg followed by fine-tuning often beats the methods designed for personalization [46]. In Motley, it had the best average accuracy on three of four cross-device datasets [5]. Chen and Chao found something simpler still. The local models that FedAvg clients hold just before averaging already beat nearly all the personalized algorithms they tested [22]. In a stylized linear model, FedAvg with fine-tuning even reaches the same asymptotic risk as meta-learning and proximal methods [48].</p>
+<p><strong>Personalization hurts some clients.</strong> An average hides losers here too. The table gives Motley&#39;s mean accuracy per client, on clients never seen in training [5].</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>EMNIST (characters)</th>
+<th>StackOverflow (next word)</th>
+<th>Landmarks (images)</th>
+<th>TedMulti (next word)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Local training</td>
+<td>59.4%</td>
+<td>6.2%</td>
+<td>17.3%</td>
+<td>5.6%</td>
+</tr>
+<tr>
+<td>FedAvg</td>
+<td>84.4%</td>
+<td>26.9%</td>
+<td>56.4%</td>
+<td>16.0%</td>
+</tr>
+<tr>
+<td>FedAvg, then fine-tuning</td>
+<td>90.3%</td>
+<td>28.2%</td>
+<td>77.3%</td>
+<td>16.2%</td>
+</tr>
+<tr>
+<td>Clients worse off after fine-tuning</td>
+<td>5.2%</td>
+<td>14%</td>
+<td>5.6%</td>
+<td>40%</td>
+</tr>
+</tbody></table></div>
+<p>Fine-tuning raises the mean clearly on three datasets and barely on the fourth. It still lowers the accuracy of 5% to 40% of the clients. Motley gives two reasons. Small clients are noisy: they have few examples to fine-tune on and few to measure the result with. And the fine-tuning hyperparameters are chosen once for all clients, because a phone holds too little data to tune its own. Pillutla et al. saw the same on their tasks, and found devices for which the sign of the effect changed with the random seed [16]. Production systems therefore add a gate. Google&#39;s evaluation runs on the device: it compares the personalized and the global model on held-out local data, so that a personalized model can be accepted or rejected [8].</p>
+<p><strong>Benchmarks can flatter.</strong> When each simulated client holds only a few classes, a model that fits those classes is easy to build. Matsuda et al. found that the stronger the heterogeneity, the more accurate the personalized methods, while FedAvg gets worse [46]. A large gain on an extreme split says little about real clients. The split is still part of the experiment.</p>
+<p><strong>Today&#39;s data are not tomorrow&#39;s.</strong> A personal model is fitted to the data the client had. Motley found, for every method it tested, a trade-off between adapting to the current data and generalizing to future data [5]. Jiang and Lin showed how existing methods break when the test data shift [49]. A 2025 study by Chen et al. names a mechanism: local fine-tuning distorts the features that the federation learned. Training the head first and the rest afterward limits the damage [50].</p>
+<p><strong>New clients, and clients without memory.</strong> Papers mostly evaluate clients that took part in training. Deployments mostly serve clients that did not. With hundreds of millions of devices, a method that stores a personal part on each trained device leaves more than 99% of them without one [23]. pFL-Bench found that the advantage of personalized methods shrinks on clients that did not participate [47]. Methods that personalize on the device from scratch cover these clients: fine-tuning, reconstruction, a vector for a hypernetwork. Methods that need a state kept for each client do not.</p>
+<p><strong>It costs more.</strong> pFL-Bench measured that personalized methods usually need much more computation and communication than plain FL [47]. A full personal model doubles the memory on the device [16]. Clusters multiply the models to send [26].</p>
+<p><strong>Privacy and security pull both ways.</strong> A part that never leaves the device reveals nothing to the server. Bietti et al. proved that combining it with a privately trained global part gives a better trade-off between privacy and accuracy [51]. Personalization also repairs part of what differential privacy and robust aggregation take from unusual clients, as the first table showed [2]. And Ditto&#39;s authors argue that it lets a system be fair and robust to poisoned updates at once [7]. But it is no shield. Classic backdoors do fade in personalized models. Bad-PFL, presented at ICLR 2025, builds a backdoor on natural features of the data that survives in them [52].</p>
+<p><strong>Sometimes an input is enough.</strong> Kairouz et al. point out that a shared model can make personal predictions with no personal weights, if it receives the right context as input: the words a user types often, the application in use [3]. It is the cheapest personalization there is, and the non-parametric route above is its newest form.</p>
+<h2 id="what-to-remember">What to remember <a class="heading-anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Key takeaways</strong></p>
+<ul>
+<li>A global model fits the average client. In a study of 80,000 users, plain FedAvg left one user in eleven better off alone, and privacy or robustness protections left many more.</li>
+<li>A client can train alone, use the global model, or do something in between. The best choice depends on how much data it holds and how far it is from the others.</li>
+<li>The families differ in what they share: fine-tune the global model, stay close to it, share a body and keep a head, share within a group, or learn whom to learn from.</li>
+<li>For foundation models, the personal part is a small adapter. What exactly the adapter should share is still debated.</li>
+<li>FedAvg followed by fine-tuning is the baseline to beat. Benchmarks find no method that wins everywhere.</li>
+<li>Personalization raises the average and still hurts some clients, mostly those with little data. Report how many, and gate the personal model on the device.</li>
+<li>Check a method against deployment: new clients, clients without memory, data that shift, and cost.</li>
+</ul>
+</blockquote>
+<h2 id="going-further">Going further <a class="heading-anchor" href="#going-further" aria-label="Link to this section">#</a></h2>
+<p>For the classic view, read Kairouz et al. [3]. For surveys, see Tan et al. on personalized FL [53], Ben Ali et al. on clustered FL [27] and Qiao et al. on large language models [44]. For benchmarks with code, see Motley [5], pFL-Bench [47] and the PFLlib library, which implements 29 personalized methods [54].</p>
+<h2 id="references">References <a class="heading-anchor" href="#references" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Y. Mansour, M. Mohri, J. Ro, and A. T. Suresh, &quot;Three approaches for personalization with applications to federated learning,&quot; preprint, 2020. <a href="https://arxiv.org/abs/2002.10619">arXiv:2002.10619</a></li>
+<li>T. Yu, E. Bagdasaryan, and V. Shmatikov, &quot;Salvaging federated learning by local adaptation,&quot; preprint, 2020. <a href="https://arxiv.org/abs/2002.04758">arXiv:2002.04758</a></li>
+<li>P. Kairouz, H. B. McMahan, et al., &quot;Advances and open problems in federated learning,&quot; <em>Foundations and Trends in Machine Learning</em>, vol. 14, no. 1–2, 2021. <a href="https://arxiv.org/abs/1912.04977">arXiv:1912.04977</a></li>
+<li>H. Eichner, T. Koren, H. B. McMahan, N. Srebro, and K. Talwar, &quot;Semi-cyclic stochastic gradient descent,&quot; in <em>Proc. ICML</em>, 2019. <a href="https://arxiv.org/abs/1904.10120">arXiv:1904.10120</a></li>
+<li>S. Wu, T. Li, Z. Charles, Y. Xiao, Z. Liu, Z. Xu, and V. Smith, &quot;Motley: benchmarking heterogeneity and personalization in federated learning,&quot; preprint, 2022. <a href="https://arxiv.org/abs/2206.09262">arXiv:2206.09262</a></li>
+<li>S. Chen, Q. Zheng, Q. Long, and W. J. Su, &quot;Minimax estimation for personalized federated learning: an alternative between FedAvg and local training?&quot; <em>Journal of Machine Learning Research</em>, vol. 24, 2023. <a href="https://arxiv.org/abs/2103.01901">arXiv:2103.01901</a></li>
+<li>T. Li, S. Hu, A. Beirami, and V. Smith, &quot;Ditto: fair and robust federated learning through personalization,&quot; in <em>Proc. ICML</em>, 2021. <a href="https://arxiv.org/abs/2012.04221">arXiv:2012.04221</a></li>
+<li>K. Wang, R. Mathews, C. Kiddon, H. Eichner, F. Beaufays, and D. Ramage, &quot;Federated evaluation of on-device personalization,&quot; preprint, 2019. <a href="https://arxiv.org/abs/1910.10252">arXiv:1910.10252</a></li>
+<li>M. Paulik, M. Seigel, H. Mason, D. Telaar, et al., &quot;Federated evaluation and tuning for on-device personalization: system design &amp; applications,&quot; preprint, 2021. <a href="https://arxiv.org/abs/2102.08503">arXiv:2102.08503</a></li>
+<li>Y. Jiang, J. Konečný, K. Rush, and S. Kannan, &quot;Improving federated learning personalization via model agnostic meta learning,&quot; preprint, 2019. <a href="https://arxiv.org/abs/1909.12488">arXiv:1909.12488</a></li>
+<li>A. Fallah, A. Mokhtari, and A. Ozdaglar, &quot;Personalized federated learning with theoretical guarantees: a model-agnostic meta-learning approach,&quot; in <em>Proc. NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2002.07948">arXiv:2002.07948</a></li>
+<li>L. Collins, H. Hassani, A. Mokhtari, and S. Shakkottai, &quot;FedAvg with fine tuning: local updates lead to representation learning,&quot; in <em>Proc. NeurIPS</em>, 2022. <a href="https://arxiv.org/abs/2205.13692">arXiv:2205.13692</a></li>
+<li>C. T. Dinh, N. H. Tran, and T. D. Nguyen, &quot;Personalized federated learning with Moreau envelopes,&quot; in <em>Proc. NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2006.08848">arXiv:2006.08848</a></li>
+<li>F. Hanzely and P. Richtárik, &quot;Federated learning of a mixture of global and local models,&quot; preprint, 2020. <a href="https://arxiv.org/abs/2002.05516">arXiv:2002.05516</a></li>
+<li>Y. Deng, M. M. Kamani, and M. Mahdavi, &quot;Adaptive personalized federated learning,&quot; preprint, 2020. <a href="https://arxiv.org/abs/2003.13461">arXiv:2003.13461</a></li>
+<li>K. Pillutla, K. Malik, A. Mohamed, M. Rabbat, M. Sanjabi, and L. Xiao, &quot;Federated learning with partial model personalization,&quot; in <em>Proc. ICML</em>, 2022. <a href="https://arxiv.org/abs/2204.03809">arXiv:2204.03809</a></li>
+<li>M. G. Arivazhagan, V. Aggarwal, A. K. Singh, and S. Choudhary, &quot;Federated learning with personalization layers,&quot; preprint, 2019. <a href="https://arxiv.org/abs/1912.00818">arXiv:1912.00818</a></li>
+<li>L. Collins, H. Hassani, A. Mokhtari, and S. Shakkottai, &quot;Exploiting shared representations for personalized federated learning,&quot; in <em>Proc. ICML</em>, 2021. <a href="https://arxiv.org/abs/2102.07078">arXiv:2102.07078</a></li>
+<li>J. Oh, S. Kim, and S.-Y. Yun, &quot;FedBABU: toward enhanced representation for federated image classification,&quot; in <em>Proc. ICLR</em>, 2022. <a href="https://arxiv.org/abs/2106.06042">arXiv:2106.06042</a></li>
+<li>P. P. Liang, T. Liu, L. Ziyin, N. B. Allen, R. P. Auerbach, D. Brent, R. Salakhutdinov, and L.-P. Morency, &quot;Think locally, act globally: federated learning with local and global representations,&quot; preprint, 2020. <a href="https://arxiv.org/abs/2001.01523">arXiv:2001.01523</a></li>
+<li>X. Li, M. Jiang, X. Zhang, M. Kamp, and Q. Dou, &quot;FedBN: federated learning on non-IID features via local batch normalization,&quot; in <em>Proc. ICLR</em>, 2021. <a href="https://arxiv.org/abs/2102.07623">arXiv:2102.07623</a></li>
+<li>H.-Y. Chen and W.-L. Chao, &quot;On bridging generic and personalized federated learning for image classification,&quot; in <em>Proc. ICLR</em>, 2022. <a href="https://arxiv.org/abs/2107.00778">arXiv:2107.00778</a></li>
+<li>K. Singhal, H. Sidahmed, Z. Garrett, S. Wu, K. Rush, and S. Prakash, &quot;Federated reconstruction: partially local federated learning,&quot; in <em>Proc. NeurIPS</em>, 2021. <a href="https://arxiv.org/abs/2102.03448">arXiv:2102.03448</a></li>
+<li>O. Marfoq, G. Neglia, L. Kameni, and R. Vidal, &quot;Personalized federated learning through local memorization,&quot; in <em>Proc. ICML</em>, 2022. <a href="https://arxiv.org/abs/2111.09360">arXiv:2111.09360</a></li>
+<li>F. Sattler, K.-R. Müller, and W. Samek, &quot;Clustered federated learning: model-agnostic distributed multitask optimization under privacy constraints,&quot; <em>IEEE Transactions on Neural Networks and Learning Systems</em>, vol. 32, no. 8, 2021. <a href="https://arxiv.org/abs/1910.01991">arXiv:1910.01991</a></li>
+<li>A. Ghosh, J. Chung, D. Yin, and K. Ramchandran, &quot;An efficient framework for clustered federated learning,&quot; in <em>Proc. NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2006.04088">arXiv:2006.04088</a></li>
+<li>M. Ben Ali, O. El-Rifai, I. Megdiche, A. Peninou, and O. Teste, &quot;A survey on clustered federated learning: taxonomy, analysis and applications,&quot; <em>ACM Computing Surveys</em>, vol. 58, no. 16, 2026. <a href="https://arxiv.org/abs/2501.17512">arXiv:2501.17512</a></li>
+<li>S. Bashir, T. Dagiuklas, and M. Iqbal, &quot;FedOrbit: adaptive personalized federated learning for non-IID LEO satellite constellations,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2608.09687">arXiv:2608.09687</a></li>
+<li>L. Zhao, S. Geng, X. Tang, A. Hawbani, Y. Sun, L. Xu, and D. Tarchi, &quot;ALANINE: a novel decentralized personalized federated learning for heterogeneous LEO satellite constellation,&quot; <em>IEEE Transactions on Mobile Computing</em>, vol. 24, no. 8, pp. 6945–6960, 2025. <a href="https://arxiv.org/abs/2411.07752">arXiv:2411.07752</a></li>
+<li>V. Smith, C.-K. Chiang, M. Sanjabi, and A. Talwalkar, &quot;Federated multi-task learning,&quot; in <em>Proc. NeurIPS</em>, 2017. <a href="https://arxiv.org/abs/1705.10467">arXiv:1705.10467</a></li>
+<li>Y. Huang, L. Chu, Z. Zhou, L. Wang, J. Liu, J. Pei, and Y. Zhang, &quot;Personalized cross-silo federated learning on non-IID data,&quot; in <em>Proc. AAAI</em>, 2021. <a href="https://arxiv.org/abs/2007.03797">arXiv:2007.03797</a></li>
+<li>O. Marfoq, G. Neglia, A. Bellet, L. Kameni, and R. Vidal, &quot;Federated multi-task learning under a mixture of distributions,&quot; in <em>Proc. NeurIPS</em>, 2021. <a href="https://arxiv.org/abs/2108.10252">arXiv:2108.10252</a></li>
+<li>A. Shamsian, A. Navon, E. Fetaya, and G. Chechik, &quot;Personalized federated learning using hypernetworks,&quot; in <em>Proc. ICML</em>, 2021. <a href="https://arxiv.org/abs/2103.04628">arXiv:2103.04628</a></li>
+<li>D. Li and J. Wang, &quot;FedMD: heterogenous federated learning via model distillation,&quot; NeurIPS Workshop on Federated Learning for Data Privacy and Confidentiality, 2019. <a href="https://arxiv.org/abs/1910.03581">arXiv:1910.03581</a></li>
+<li>Y. Tan, G. Long, L. Liu, T. Zhou, Q. Lu, J. Jiang, and C. Zhang, &quot;FedProto: federated prototype learning across heterogeneous clients,&quot; in <em>Proc. AAAI</em>, 2022. <a href="https://arxiv.org/abs/2105.00243">arXiv:2105.00243</a></li>
+<li>P. Guo, S. Zeng, Y. Wang, H. Fan, F. Wang, and L. Qu, &quot;Selective aggregation for low-rank adaptation in federated learning,&quot; in <em>Proc. ICLR</em>, 2025. <a href="https://arxiv.org/abs/2410.01463">arXiv:2410.01463</a></li>
+<li>J. Du, S. He, and L. Feng, &quot;What should federated LoRA share? FedSAIL via input-aware subspace alignment,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2609.32485">arXiv:2609.32485</a></li>
+<li>Y. Yang, G. Long, T. Shen, J. Jiang, and M. Blumenstein, &quot;Dual-personalizing adapter for federated foundation models,&quot; in <em>Proc. NeurIPS</em>, 2024. <a href="https://arxiv.org/abs/2403.19211">arXiv:2403.19211</a></li>
+<li>J. Bian, L. Wang, L. Zhang, and J. Xu, &quot;FedALT: federated fine-tuning through adaptive local training with rest-of-world LoRA,&quot; in <em>Proc. AAAI</em>, 2026. <a href="https://arxiv.org/abs/2503.11880">arXiv:2503.11880</a></li>
+<li>Z. Peng, N. Zou, J. Zeng, G. Li, K. Chen, B. Li, and T. Wang, &quot;HiLoRA: hierarchical low-rank adaptation for personalized federated learning,&quot; in <em>Proc. IEEE/CVF CVPR</em>, 2026. <a href="https://arxiv.org/abs/2603.02785">arXiv:2603.02785</a></li>
+<li>M. Seo, T. Kim, H. Lee, J. Choi, and T. Tuytelaars, &quot;Co-LoRA: collaborative model personalization on heterogeneous multi-modal clients,&quot; in <em>Proc. ICLR</em>, 2026. <a href="https://arxiv.org/abs/2506.11024">arXiv:2506.11024</a></li>
+<li>R. Lee, M. Kim, F. Rezk, R. Li, S. I. Venieris, and T. Hospedales, &quot;FedP²EFT: federated learning to personalize PEFT for multilingual LLMs,&quot; in <em>Proc. AAAI</em>, 2026. <a href="https://arxiv.org/abs/2502.04387">arXiv:2502.04387</a></li>
+<li>Z. Lin, Z. Wang, Y. Zhang, Y. Wang, O. Aouedi, Z. Fang, J. Xu, J. Yang, V. N. Ha, Y. Liu, M.-S. Alouini, and S. Chatzinotas, &quot;Satellite intelligence: distributed training, collaborative inference, and LLM adaptation in LEO constellations,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2610.35282">arXiv:2610.35282</a></li>
+<li>P. Qiao, H. Du, B. Yan, and Y. Cao, &quot;Federated LLM personalization: from fine-tuning to non-parametric agent adaptation,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2612.03187">arXiv:2612.03187</a></li>
+<li>Y. Oh and A. Bui, &quot;Silent failures in federated personalization of foundation models,&quot; in <em>Proc. ACM SIGKDD</em>, 2026. <a href="https://arxiv.org/abs/2606.00947">arXiv:2606.00947</a></li>
+<li>K. Matsuda, Y. Sasaki, C. Xiao, and M. Onizuka, &quot;An empirical study of personalized federated learning,&quot; preprint, 2022. <a href="https://arxiv.org/abs/2206.13190">arXiv:2206.13190</a></li>
+<li>D. Chen, D. Gao, W. Kuang, Y. Li, and B. Ding, &quot;pFL-Bench: a comprehensive benchmark for personalized federated learning,&quot; in <em>Proc. NeurIPS Datasets and Benchmarks Track</em>, 2022. <a href="https://arxiv.org/abs/2206.03655">arXiv:2206.03655</a></li>
+<li>G. Cheng, K. Chadha, and J. Duchi, &quot;Federated asymptotics: a model to compare federated learning algorithms,&quot; in <em>Proc. AISTATS</em>, 2023. <a href="https://arxiv.org/abs/2108.07313">arXiv:2108.07313</a></li>
+<li>L. Jiang and T. Lin, &quot;Test-time robust personalization for federated learning,&quot; in <em>Proc. ICLR</em>, 2023. <a href="https://arxiv.org/abs/2205.10920">arXiv:2205.10920</a></li>
+<li>M. Chen, H. Ghoukasian, R. Jin, Z. Wang, S. P. Karimireddy, and X. Li, &quot;A closer look at personalized fine-tuning in heterogeneous federated learning,&quot; preprint, 2025. <a href="https://arxiv.org/abs/2511.12695">arXiv:2511.12695</a></li>
+<li>A. Bietti, C.-Y. Wei, M. Dudík, J. Langford, and Z. S. Wu, &quot;Personalization improves privacy-accuracy tradeoffs in federated learning,&quot; in <em>Proc. ICML</em>, 2022. <a href="https://arxiv.org/abs/2202.05318">arXiv:2202.05318</a></li>
+<li>M. Fan, Z. Hu, F. Wang, and C. Chen, &quot;Bad-PFL: exploring backdoor attacks against personalized federated learning,&quot; in <em>Proc. ICLR</em>, 2025. <a href="https://arxiv.org/abs/2501.12736">arXiv:2501.12736</a></li>
+<li>A. Z. Tan, H. Yu, L. Cui, and Q. Yang, &quot;Towards personalized federated learning,&quot; <em>IEEE Transactions on Neural Networks and Learning Systems</em>, vol. 34, no. 12, pp. 9587–9603, 2023. <a href="https://arxiv.org/abs/2103.00710">arXiv:2103.00710</a></li>
+<li>J. Zhang, Y. Liu, Y. Hua, H. Wang, T. Song, Z. Xue, R. Ma, and J. Cao, &quot;PFLlib: a beginner-friendly and comprehensive personalized federated learning library and benchmark,&quot; <em>Journal of Machine Learning Research</em>, vol. 26, 2025. <a href="https://arxiv.org/abs/2312.04992">arXiv:2312.04992</a></li>
+</ol>
+
+  </div>
+  <footer class="post-footer">
+    <div class="post-actions">
+      <p class="post-share">
+        <span class="post-actions__label">Share</span>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faouedions11.github.io%2Fblog%2F2026%2Fone-model-does-not-fit-everyone-one-federation-many-models.html" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="https://x.com/intent/post?url=https%3A%2F%2Faouedions11.github.io%2Fblog%2F2026%2Fone-model-does-not-fit-everyone-one-federation-many-models.html&amp;text=One%20model%20does%20not%20fit%20everyone%3A%20one%20federation%2C%20many%20models" target="_blank" rel="noopener">X</a><span class="dot" aria-hidden="true" data-copy-link-dot hidden>·</span><button type="button" class="post-share__copy" data-copy-link="https://aouedions11.github.io/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html" hidden>Copy link</button>
+      </p>
+      <p class="post-follow">
+        <span class="post-actions__label">Follow</span>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="mailto:ons.aouedi@uni.lu">Email</a>
+      </p>
+    </div>
+    <details class="post-cite">
+      <summary>Cite this post</summary>
+      <div class="code-block" data-lang="bibtex"><pre><code>@misc{aouedi2026model,
+  author       = {Aouedi, Ons},
+  title        = {{One model does not fit everyone: one federation, many models}},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://aouedions11.github.io/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html}},
+  note         = {Blog post}
+}</code></pre></div>
+    </details>
+    <div class="author-card">
+      <img src="/images/profile-540.jpg" alt="" width="72" height="72" loading="lazy">
+      <div>
+        <h2>Dr. Ons Aouedi</h2>
+        <p>Research Scientist at SnT (SIGCOM), University of Luxembourg. Working on federated learning, machine learning, and AI for networks and IoT.</p>
+        <p class="author-card__links"><a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><span class="dot" aria-hidden="true">·</span><a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub</a><span class="dot" aria-hidden="true">·</span><a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate</a><span class="dot" aria-hidden="true">·</span><a href="mailto:ons.aouedi@uni.lu">Email</a></p>
+      </div>
+    </div>
+    <section class="read-next">
+      <h2>Read next</h2>
+      <div class="read-next__grid">
+        <a class="read-next__card" href="/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html">
+          <span class="read-next__meta"><time datetime="2026-12-14">Dec 14, 2026</time><span>Article</span></span>
+          <strong>Slow and missing clients: when the round cannot wait</strong>
+          <span class="read-next__desc">Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and…</span>
+        </a>
+        <a class="read-next__card" href="/blog/2026/communication-cost-fewer-and-smaller-updates.html">
+          <span class="read-next__meta"><time datetime="2026-12-07">Dec 7, 2026</time><span>Article</span></span>
+          <strong>Communication cost: fewer and smaller updates</strong>
+          <span class="read-next__desc">Why communication is the bottleneck of federated learning, how to send fewer and smaller updates, and how…</span>
+        </a>
+        <a class="read-next__card" href="/blog/2026/non-iid-data-when-every-client-sees-a-different-world.html">
+          <span class="read-next__meta"><time datetime="2026-12-05">Dec 5, 2026</time><span>Article</span></span>
+          <strong>Non-IID data: when every client sees a different world</strong>
+          <span class="read-next__desc">Why federated averaging struggles when clients hold different data, how papers simulate it, which fixes…</span>
+        </a>
+      </div>
+    </section>
+    <p class="post-nav"><a href="/blog/">← All posts</a></p>
+  </footer>
+</article>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="footer-name" href="/">Ons Aouedi</a>
+        <p class="footer-tagline">Federated learning and time-series foundation models, built from scratch</p>
+        <p><a href="mailto:ons.aouedi@uni.lu">ons.aouedi@uni.lu</a></p>
+      </div>
+      <nav class="footer-col" aria-label="Blog">
+        <h2>Blog</h2>
+        <ul>
+          <li><a href="/blog/">All posts</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Site">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/video.html">Talks</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-top"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
+    <div class="footer-bottom">
+      <nav class="footer-social" aria-label="Profiles">
+        <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      </nav>
+      <p class="footer-meta">© 2026 Ons Aouedi<span class="dot" aria-hidden="true">·</span>Research blog</p>
+    </div>
+  </div>
+</footer>
+<script src="/js/theme.js?v=09b77e78" defer></script>
+<script src="/js/site.js?v=5bc1c21b" defer></script>
+</body>
+</html>
