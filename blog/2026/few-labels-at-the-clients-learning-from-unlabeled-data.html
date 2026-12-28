@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Few labels at the clients: learning from unlabeled data | Dr. Ons Aouedi</title>
+  <meta name="description" content="What federated learning does when clients hold data but few labels: where the labels are, why the standard recipe fails, and how pseudo-labels, self-supervised pre-training, distillation and a few well-chosen labels help, with the limits of each.">
+  <meta name="author" content="Dr. Ons Aouedi">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="canonical" href="https://aouedions11.github.io/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dr. Ons Aouedi">
+  <meta property="og:title" content="Few labels at the clients: learning from unlabeled data">
+  <meta property="og:description" content="What federated learning does when clients hold data but few labels: where the labels are, why the standard recipe fails, and how pseudo-labels, self-supervised pre-training, distillation and a few well-chosen labels help, with the limits of each.">
+  <meta property="og:url" content="https://aouedions11.github.io/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data.html">
+  <meta property="og:image" content="https://aouedions11.github.io/images/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Few labels at the clients: learning from unlabeled data">
+  <meta name="twitter:description" content="What federated learning does when clients hold data but few labels: where the labels are, why the standard recipe fails, and how pseudo-labels, self-supervised pre-training, distillation and a few well-chosen labels help, with the limits of each.">
+  <meta name="twitter:image" content="https://aouedions11.github.io/images/og-card.jpg">
+  <meta property="article:published_time" content="2026-12-28T00:00:00Z">
+  <meta property="article:author" content="Dr. Ons Aouedi">
+  <meta property="article:tag" content="Federated learning">
+  <meta property="article:tag" content="Semi-supervised learning">
+  <meta property="article:tag" content="Self-supervised learning">
+  <meta property="article:tag" content="Pseudo-labels">
+  <meta property="article:tag" content="Knowledge distillation">
+  <meta property="article:tag" content="Active learning">
+  <meta property="article:tag" content="Foundation models">
+  <link rel="alternate" type="application/rss+xml" title="Dr. Ons Aouedi RSS feed" href="https://aouedions11.github.io/rss_feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="https://aouedions11.github.io/llms.txt">
+  <link rel="alternate" type="text/plain" title="LLMs Full Index" href="https://aouedions11.github.io/llms-full.txt">
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+  <link rel="stylesheet" href="/style.css?v=701f1a14">
+  <link rel="stylesheet" href="/css/blog.css?v=52ec07a7">
+  <link rel="stylesheet" href="/css/katex/katex.min.css">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R3BGV1BGYG"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-R3BGV1BGYG');</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Few labels at the clients: learning from unlabeled data","description":"What federated learning does when clients hold data but few labels: where the labels are, why the standard recipe fails, and how pseudo-labels, self-supervised pre-training, distillation and a few well-chosen labels help, with the limits of each.","url":"https://aouedions11.github.io/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data.html","mainEntityOfPage":"https://aouedions11.github.io/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data.html","datePublished":"2026-12-28","dateModified":"2026-12-28","author":{"@type":"Person","name":"Dr. Ons Aouedi","url":"https://aouedions11.github.io/"},"keywords":"Federated learning, Semi-supervised learning, Self-supervised learning, Pseudo-labels, Knowledge distillation, Active learning, Foundation models, Federated Learning, Machine Learning, Deep Learning","image":"https://aouedions11.github.io/images/og-card.jpg","wordCount":5209}</script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="header-util">
+    <nav class="util-nav" aria-label="Profiles and contact">
+      <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      <a class="util-nav__contact" href="mailto:ons.aouedi@uni.lu">Contact</a>
+    </nav>
+  </div>
+  <div class="header-content">
+    <a class="brand" href="/"><svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 17 7.5 8M16 17l9.5-6M16 17l-2.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle class="brand__node" cx="7.5" cy="8" r="3.2"></circle><circle class="brand__node" cx="25.5" cy="11" r="3.2"></circle><circle class="brand__node" cx="13.5" cy="26.5" r="3.2"></circle><circle cx="16" cy="17" r="4.2" fill="currentColor"></circle></svg>Ons Aouedi</a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/#about">About</a>
+      <a href="/#publications">Publications</a>
+      <a href="/blog/" aria-current="page" class="is-current">Blog</a>
+      <a href="/#experience">Experience</a>
+      <a href="/video.html">Talks</a>
+      <div class="site-nav__extra">
+        <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a class="util-nav__contact" href="mailto:ons.aouedi@uni.lu">Contact</a>
+      </div>
+    </nav>
+    <div class="header-controls">
+      <button type="button" class="icon-button header-search__toggle" data-search-toggle aria-expanded="false" aria-controls="site-search-panel" aria-label="Search the blog" title="Search the blog (press /)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+      <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
+      <button type="button" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="header-search" id="site-search-panel" hidden>
+    <form class="header-search__form" role="search" action="/blog/" method="get">
+      <label for="site-search-input" class="sr-only">Search posts</label>
+      <input id="site-search-input" class="header-search__input" type="search" name="q" placeholder="Search posts by title, tag, or summary…" autocomplete="off" spellcheck="false">
+      <button type="submit" class="sr-only">Search</button>
+    </form>
+    <p class="header-search__status" aria-live="polite"></p>
+    <ul class="header-search__results" id="site-search-results"></ul>
+  </div>
+</header>
+<main id="main" class="blog-container">
+<article class="post has-toc">
+  <header class="post-header">
+    <p class="post-meta">
+      <span class="post-meta__type">Article</span>
+      <time datetime="2026-12-28">December 28, 2026</time>
+      <span>26 min read</span>
+    </p>
+    <h1 class="post-title">Few labels at the clients: learning from unlabeled data</h1>
+    <p class="post-description">What federated learning does when clients hold data but few labels: where the labels are, why the standard recipe fails, and how pseudo-labels, self-supervised pre-training, distillation and a few well-chosen labels help, with the limits of each.</p>
+    <p class="post-byline">By <a href="/">Dr. Ons Aouedi</a></p>
+    <ul class="post-tags" aria-label="Tags"><li class="post-tag">Federated learning</li><li class="post-tag">Semi-supervised learning</li><li class="post-tag">Self-supervised learning</li><li class="post-tag">Pseudo-labels</li><li class="post-tag">Knowledge distillation</li><li class="post-tag">Active learning</li><li class="post-tag">Foundation models</li></ul>
+  </header>
+  <nav class="series-box" aria-label="Series: Federated learning, challenge by challenge">
+    <p class="series-box__title"><a href="/blog/#series-fl-challenges">Federated learning, challenge by challenge</a></p>
+    <p class="series-box__part">Part 6 of 8</p>
+    <p class="series-box__nav"><a class="series-box__prev" href="/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html">← Part 5: One model does not fit everyone: one federation, many models</a></p>
+    <p class="series-box__all"><a href="/blog/#series-fl-challenges">All parts of the series</a></p>
+  </nav>
+  
+  
+  <nav class="article-toc" aria-label="On this page">
+    <details open>
+      <summary>On this page</summary>
+      <ol><li><a href="#where-the-labels-are">Where the labels are</a></li><li><a href="#why-the-standard-recipe-fails">Why the standard recipe fails</a></li><li><a href="#one-formula-two-losses">One formula, two losses</a></li><li><a href="#six-families-of-fixes">Six families of fixes</a><ol><li><a href="#1-choose-who-writes-the-pseudo-labels">1. Choose who writes the pseudo-labels</a></li><li><a href="#2-adapt-the-threshold">2. Adapt the threshold</a></li><li><a href="#3-average-with-care">3. Average with care</a></li><li><a href="#4-learn-without-labels-first">4. Learn without labels first</a></li><li><a href="#5-share-predictions-not-weights">5. Share predictions, not weights</a></li><li><a href="#6-get-a-few-more-labels">6. Get a few more labels</a></li></ol></li><li><a href="#foundation-models-pre-trained-features-borrowed-labels">Foundation models: pre-trained features, borrowed labels</a></li><li><a href="#the-reality-check">The reality check</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#going-further">Going further</a></li><li><a href="#references">References</a></li></ol>
+    </details>
+  </nav>
+  <div class="post-content">
+<p>Every post in this series has taken one thing for granted: each client knows the right answer for its own examples. The first post described local training in one line. Each selected client trains the model on its own data. In every post since, &quot;data&quot; has meant pairs: an input and its label.</p>
+<p>For a phone keyboard, the labels are free. The user types a word, and that word is the label for the text before it [1]. The keyboard was one of the first products trained with federated learning (FL), and this is no accident. An early paper from Google lists what makes a task fit for FL. The first item is labels that &quot;don&#39;t require human labelers but are naturally derived from user interaction&quot; [2].</p>
+<p>Most clients are not so lucky. A hospital stores thousands of scans, but outlining a lesion takes a radiologist. A satellite takes images all day, and nobody on board says which one shows a flood. A network probe sees millions of flows, and nobody tells it which ones are attacks. FL also closes the usual way out. In a data center, a team sends a sample of the data to annotators. Here the data must stay on the client, so nobody else can label them.</p>
+<p>The reference overview of the field said it plainly in 2021. FL had &quot;primarily considered supervised learning tasks where labels are naturally available on each client&quot;, and learning from unlabeled data was an open problem [3]. This post is about that problem. It sorts the cases by where the labels are, shows why the standard recipe fails on unlabeled clients, and goes through six families of fixes. It ends with what foundation models change, and with what production systems really do.</p>
+<h2 id="where-the-labels-are">Where the labels are <a class="heading-anchor" href="#where-the-labels-are" aria-label="Link to this section">#</a></h2>
+<p>Clients leave their data unlabeled for two reasons [4]. Some have no motive. Nobody tags every sentence typed on a phone. Others lack the expertise. A wearable device records a heart rate, but its owner cannot say what the signal means.</p>
+<p>Real projects show both.</p>
+<ul>
+<li><strong>Hospitals.</strong> For a study of COVID-19, hospitals in China, Italy and Japan gathered 1,704 chest scans made by computed tomography (CT). Expert radiologists outlined the infected regions on 945 of them [5].</li>
+<li><strong>Phones.</strong> At Google, the model that wakes the assistant when it hears a keyword is trained on audio that stays on the phone. Nobody may listen to it, so nobody can label it by hand [6].</li>
+<li><strong>Smart devices.</strong> Amazon met the same wall with a model that recognizes sound events on its devices. Users rarely interact with the device when a sound occurs, so their behavior gives no label either [7].</li>
+<li><strong>Satellites.</strong> In orbit, it is the rule. Raw observations are abundant, and labels exist only on the ground. Most images are also redundant: clouds, open ocean, land that has not changed [8]. Annotating what a constellation collects costs too much expert time, so the data mostly stay unlabeled [9].</li>
+</ul>
+<p>The few labels that exist can sit in four places.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Who has labels</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Labels at the server</td>
+<td>The server holds a small labeled set. The clients have none.</td>
+<td>Keyword spotting on phones [10], intrusion detection in industrial networks [11]</td>
+</tr>
+<tr>
+<td>A few labels at every client</td>
+<td>Each client labels a small part of its data.</td>
+<td>Users who label about 5% of their data [12]</td>
+</tr>
+<tr>
+<td>Labels at some clients</td>
+<td>A few clients are fully labeled. The others have no labels.</td>
+<td>Hospitals with and without a budget for annotation [13]</td>
+</tr>
+<tr>
+<td>No labels yet</td>
+<td>Nobody. Labels come later, for a short fine-tuning.</td>
+<td>Pre-training on images held by several parties [14]</td>
+</tr>
+</tbody></table></div>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data/fl-labels-where.jpg"><img src="/images/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data/fl-labels-where.jpg" alt="Four panels of a federated system with a server, a phone, a hospital and a satellite. In the first panel, only the server holds labeled data. In the second, each client holds a few labeled examples among many unlabeled ones. In the third, the hospital is fully labeled and the other clients have no labels. In the fourth, nobody has labels." loading="lazy" decoding="async"></a><figcaption>Four places for the labels: at the server, a few at every client, at some clients only, or nowhere yet.</figcaption></figure>
+<p>The first three cases are <strong>federated semi-supervised learning</strong>: a few labels, plus many unlabeled examples. The fourth is <strong>federated self-supervised learning</strong>: the model first learns from the data alone.</p>
+<h2 id="why-the-standard-recipe-fails">Why the standard recipe fails <a class="heading-anchor" href="#why-the-standard-recipe-fails" aria-label="Link to this section">#</a></h2>
+<p>The simplest answer is to train on the labeled part only. It wastes most of the data. In a benchmark on SVHN, a dataset of house numbers, FedAvg reaches 82.05% accuracy when all ten clients have labels. It reaches 60.54% when one client has labels and the other nine stay out [15].</p>
+<p>The next idea is to borrow from centralized semi-supervised learning, where the tools are mature. FixMatch reaches 94.93% accuracy on CIFAR-10 with only 250 labeled images [16]. So run FixMatch on every client, and average the models with FedAvg. The authors of FedMatch tried it with 100 clients and all the labels at the server. They used clients whose data are independent and identically distributed (IID), then non-IID clients [12].</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>CIFAR-10, labels at the server only</th>
+<th>IID clients</th>
+<th>Non-IID clients</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FedAvg with every example labeled</td>
+<td>52.45%</td>
+<td>51.50%</td>
+</tr>
+<tr>
+<td>FedAvg + FixMatch</td>
+<td>11.95%</td>
+<td>9.45%</td>
+</tr>
+<tr>
+<td>FedMatch (described below)</td>
+<td>44.95%</td>
+<td>44.17%</td>
+</tr>
+</tbody></table></div>
+<p>CIFAR-10 has ten classes, so a random guess scores 10%. The naive combination did no better. Three things go wrong.</p>
+<p><strong>The labels and the unlabeled data never meet.</strong> In a data center, one model sees both in every batch. Here the server holds the labels and the clients hold the rest. A client that trains only on unlabeled data forgets what the labels taught the model [4].</p>
+<p><strong>Wrong pseudo-labels feed themselves.</strong> Semi-supervised methods let the model label the unlabeled examples itself. These guesses are called pseudo-labels. A model trained on few labels makes mistakes, and when it trains on its own mistakes, it grows more sure of them. This is confirmation bias. FL makes it worse, because each client trains alone for several epochs before anyone corrects it [17]. Non-IID data add to it. Liu et al. observed that the more the clients differ, the less accurate their pseudo-labels become. When they removed the wrong pseudo-labels, the federated model reached the centralized level [18].</p>
+<p><strong>Unlabeled clients pull the average their way.</strong> An update computed from pseudo-labels is less reliable than one computed from true labels, and a plain average treats them alike. With one labeled client and nine unlabeled ones, the nine can dominate the global model. In the SVHN benchmark above, one earlier method scored 55.69% with the nine unlabeled clients. That is below the 60.54% of the labeled client alone [15].</p>
+<p>Production pays the price too. Google trained its keyword model twice in simulation: once with true labels, once with labels written by a teacher model. At the same rate of false accepts, 0.2%, the rate of false rejects on non-IID data went from 1.39% to 2.07% [10].</p>
+<h2 id="one-formula-two-losses">One formula, two losses <a class="heading-anchor" href="#one-formula-two-losses" aria-label="Link to this section">#</a></h2>
+<p>On client <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>, semi-supervised training minimizes the sum of two terms:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mtext>  </mtext><mo>=</mo><mtext>  </mtext><msub><mi>L</mi><mi>s</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mtext>  </mtext><mo>+</mo><mtext>  </mtext><mi>λ</mi><mtext> </mtext><msub><mi>L</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L_k(w) \;=\; L_s(w) \;+\; \lambda \, L_u(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span></span></span></span></span>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">L_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the usual loss on the labeled examples. For a client without labels, it is zero. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">L_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the loss on the unlabeled examples, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> sets its weight. FixMatch gives the best-known form of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">L_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> [16]. The model first looks at a lightly changed copy of an image, for example a flipped one. If its top prediction is confident enough, above a threshold <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span> of 0.95, that prediction becomes the pseudo-label. The model then looks at a heavily distorted copy of the same image and is trained to give the same answer. Images below the threshold are left out.</p>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data/fl-labels-pseudo.jpg"><img src="/images/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data/fl-labels-pseudo.jpg" alt="Three steps on one client. An unlabeled photo is lightly changed, and the model predicts a cat with 97% confidence, above the threshold. The prediction becomes a pseudo-label. The same photo, heavily distorted, must receive the same label. A second photo with low confidence is discarded." loading="lazy" decoding="async"></a><figcaption>Pseudo-labeling with two views: a confident prediction on an easy view becomes the label for a hard view.</figcaption></figure>
+<p>Every fix below acts on one piece of this formula. Some change who writes the pseudo-label, and when it can be trusted. Some change how the models that saw labels are merged with those that did not. Some replace <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">L_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> by a loss that needs no label at all. The last ones give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">L_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> a few more labels to work with.</p>
+<h2 id="six-families-of-fixes">Six families of fixes <a class="heading-anchor" href="#six-families-of-fixes" aria-label="Link to this section">#</a></h2>
+<figure class="post-figure"><a class="post-figure__zoom" href="/images/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data/fl-labels-fixes.jpg"><img src="/images/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data/fl-labels-fixes.jpg" alt="The federated learning round with six numbered tags: who writes the pseudo-labels, an adaptive threshold on a client, careful averaging at the server, self-supervised pre-training on a client, predictions exchanged on a shared unlabeled dataset, and a few extra labels from an expert or from user behavior." loading="lazy" decoding="async"></a><figcaption>Six families of fixes, placed where they act in the round.</figcaption></figure>
+<h3 id="1-choose-who-writes-the-pseudo-labels">1. Choose who writes the pseudo-labels <a class="heading-anchor" href="#1-choose-who-writes-the-pseudo-labels" aria-label="Link to this section">#</a></h3>
+<p><strong>Other clients.</strong> FedMatch adds a second opinion. Besides the global model, the server sends each client the models of two other clients whose predictions resemble its own. On an unlabeled example, the local prediction must agree with theirs. FedMatch also stores what it learns from labels and what it learns from unlabeled data in two separate sets of parameters. One cannot erase the other [12]. In the table above, this brings accuracy from chance level to about 45%.</p>
+<p><strong>The global model, at the right moment.</strong> SemiFL alternates. In each round, the server first fine-tunes the global model on its labeled data. Each selected client then labels its data once with this fresh model, before it starts local training. With 4,000 labels at the server on CIFAR-10, the server alone reaches 77% accuracy. With the unlabeled clients, it reaches 93%. With 250 labels, accuracy goes from 42% to 88% [19].</p>
+<p><strong>The more confident of the two.</strong> FedLabel lets each client compare its local model with the global one on every unlabeled example. The more confident model writes the pseudo-label. No extra model is needed, and no extra parameters travel [20].</p>
+<p><strong>A teacher at the server.</strong> Production uses the plainest version. Google trains a teacher model in the data center, on labeled audio. On the phones, a student model learns from the labels that the teacher gives to the local audio [6].</p>
+<h3 id="2-adapt-the-threshold">2. Adapt the threshold <a class="heading-anchor" href="#2-adapt-the-threshold" aria-label="Link to this section">#</a></h3>
+<p>A fixed threshold treats every client and every stage of training alike. (FL)² gives each client its own threshold. It starts low, so that more data is used early, and it rises as the model grows confident. On CIFAR-10 with only 10 labels, where SemiFL stays near 10% accuracy, (FL)² improves on earlier methods by 22.2% [17].</p>
+<p>Imbalance is the other problem. A class that a client rarely sees rarely passes the threshold. FedDure learns a weight for every unlabeled example and checks each local update against the labeled data [21]. For satellites, LEO-Split adjusts the threshold during training to balance the pseudo-labels across the constellation [9].</p>
+<h3 id="3-average-with-care">3. Average with care <a class="heading-anchor" href="#3-average-with-care" aria-label="Link to this section">#</a></h3>
+<p>The server can also stop treating all updates alike.</p>
+<p>RSCFed draws several random subsets of clients. It averages each subset into one model, and gives more weight to the clients that lie close to this average. Then it averages the resulting models. Clients that agree count more, and outliers count less. With one labeled and nine unlabeled clients on SVHN, it reaches 70.26%, against 60.54% for the labeled client alone [15].</p>
+<p>Zhang et al. looked at the gradients. Updates trained without labels differ more from one client to the next than in supervised FL, and batch normalization makes it worse. They replace it with group normalization, and they average the clients in groups [22].</p>
+<p>FedIRM transfers knowledge of another kind. Labeled hospitals compute how the disease classes relate to one another. Unlabeled hospitals are trained to show the same relations [13].</p>
+<h3 id="4-learn-without-labels-first">4. Learn without labels first <a class="heading-anchor" href="#4-learn-without-labels-first" aria-label="Link to this section">#</a></h3>
+<p>Self-supervised learning removes the labels from training altogether. The model gets a task whose answer lies in the data itself. It rebuilds its input from a compressed code, as an autoencoder does. Or it gives two distorted views of an image the same representation. Or it fills in patches that were masked. What it learns is a general representation. A small labeled set is then enough to train a classifier on top.</p>
+<p>FLUIDS applies this to intrusion detection in the industrial Internet of Things (IoT) [11]. Each device trains an autoencoder on its own unlabeled traffic. FedAvg merges these models into a global autoencoder. The server keeps the encoder, adds fully connected layers, and trains the result on a public labeled dataset. On two industrial datasets, the scheme detects attacks with only a few labeled examples, and its communication overhead is low.</p>
+<p>For images, FedU and FedEMA build on a two-view method [14, 23]. In FedU, clients upload only the encoder that they train. FedEMA mixes the global model into each local one. The rate depends on how far the two have drifted apart, which keeps useful local knowledge. It gains 3 to 4% over earlier methods. Orchestra targets cross-device FL, with its many small clients. The server computes cluster centers, and the clients train so that two views of an example fall in the same cluster [24].</p>
+<p>There is good news here. Self-supervised FL suffers less from non-IID data than supervised FL. Wang et al. found it robust to differences in both inputs and labels across clients, even with plain FedAvg and long local training. In some settings, it even beat supervised training that used the labels [25]. In medical imaging, Yan et al. pre-trained on the clients&#39; own images with masked image modeling, then fine-tuned. Under severe heterogeneity, accuracy rose by 5.06%, 1.53% and 4.58% on retinal, skin and chest X-ray images, compared with a supervised baseline pre-trained on ImageNet [26].</p>
+<p>The idea is not limited to images. Saeed et al. train a network to tell whether a sensor signal and a time-frequency picture of a signal belong together [27]. Amazon used self-supervised FL for sound events. Precision improved by up to 20.3% in relative terms at the same recall, with no labeled or pseudo-labeled data on the devices [7].</p>
+<h3 id="5-share-predictions-not-weights">5. Share predictions, not weights <a class="heading-anchor" href="#5-share-predictions-not-weights" aria-label="Link to this section">#</a></h3>
+<p>If every client can read the same unlabeled dataset, the clients can teach one another through it. In DS-FL, each client labels this shared dataset with its own model and uploads the predictions. The server averages them, sharpens the result and sends it back as a training target. The upload is a few numbers per example, whatever the size of the model. Communication drops by up to 99%, at similar or higher accuracy [28].</p>
+<p>FedDF, met in the post on non-IID data, uses unlabeled data on the server side. The server distills the client models into the global one, and the clients may even use different architectures [29].</p>
+<p>The catch is the shared dataset. It must exist, and it must resemble the clients&#39; data.</p>
+<h3 id="6-get-a-few-more-labels">6. Get a few more labels <a class="heading-anchor" href="#6-get-a-few-more-labels" aria-label="Link to this section">#</a></h3>
+<p><strong>Ask for the right ones.</strong> In active learning, the model picks the examples that deserve a label, and only those get one. METALS brings this to intrusion detection. The model on each device chooses which part of the traffic to label, so that nobody has to inspect every sample. Its accuracy is comparable to classical FL, with a small amount of labeled data [30]. Which model should choose is a question of its own. Kim et al. showed that the global model and a purely local one each win in some settings. It depends on how much the clients differ and on how imbalanced the classes are overall. Their method, LoGo, uses both models in two steps [31]. In orbit, the same idea decides what to downlink. The images that the model is least sure about go down first, and the ground labels them [8].</p>
+<p><strong>Read the user&#39;s behavior.</strong> Sometimes the user gives a hint without knowing it. Google checks each teacher label against other signals, such as whether the user tries the keyword again a few seconds later. Examples with a doubtful label are dropped. This filter removed 60% of the training data, and the removed examples were more likely than the others to carry a wrong label. To measure the quality of the labels, 117 participants listened to their own cached audio and annotated 11,908 examples [6]. Amazon did the same for speech recognition. A request that the user repeats or cancels signals a mistake. Amazon combined such weak signals with a model that labels its own audio. On new use cases, the word error rate improved by 10% in relative terms, without any transcript [32].</p>
+<h2 id="foundation-models-pre-trained-features-borrowed-labels">Foundation models: pre-trained features, borrowed labels <a class="heading-anchor" href="#foundation-models-pre-trained-features-borrowed-labels" aria-label="Link to this section">#</a></h2>
+<p>Self-supervised pre-training is how foundation models are built. Language was the easy case from the start: the next word is the label. Starting FL from a pre-trained model solves part of the label problem before the first round.</p>
+<p><strong>A pre-trained start.</strong> Nguyen et al. compared FL from random weights with FL from a pre-trained model. The pre-trained start gave models up to 40% more accurate. It also shrank the gap between IID and non-IID clients [33].</p>
+<p><strong>A model that writes the first labels.</strong> A vision-language model such as CLIP (contrastive language-image pre-training) can classify an image from the names of the classes alone. Its guesses can serve as pseudo-labels. Yan and Guo freeze the image encoder and train only a linear classifier on each client, starting from these guesses [34]. The guesses are biased, though, and nobody knows the class mix of each client. FedUR, from November 2026, estimates the global distribution of the pseudo-labels and selects data class by class. It also adds negative pseudo-labels, which say what an image is not [35].</p>
+<p><strong>Adaptation on small devices.</strong> Sun et al. study a setting close to practice. The server holds a few labeled high-resolution images, and the devices hold unlabeled low-resolution ones. With a frozen backbone and the lower resolution, the memory needed on a client falls from 8.89 gigabytes (GB) to 1.25 GB. That fits a Raspberry Pi with 2 GB [36].</p>
+<p><strong>Federated pre-training.</strong> The foundation model itself can be built with FL, since pre-training needs no labels. FedSense pre-trains a remote sensing model across ten participants with million-scale private imagery [37]. Devkota et al. do the same for endoscopy images, which hospitals cannot share, with a masked autoencoder as the pre-training task [38]. Non-IID data still matter. A preprint from December 2026 argues that masks drawn at random by each client can add to the mismatch between clients. Its fix coordinates the masks through prototypes that the clients share [39].</p>
+<p><strong>In orbit.</strong> Satellites have a signal that the ground rarely has. Several satellites revisit the same region from different orbits and angles, so the agreement between their views can supervise the model. The hard part is to tell a real change on the ground from clouds, light or seasons [8].</p>
+<h2 id="the-reality-check">The reality check <a class="heading-anchor" href="#the-reality-check" aria-label="Link to this section">#</a></h2>
+<p><strong>Benchmarks are kinder than the field.</strong> Most papers take a clean dataset and hide its labels. Every unlabeled image still belongs to a known class. Real unlabeled data contain classes that no label covers. FedoSSL showed that a new class seen by a single client is learned worse than one seen by several [40]. FedBARE, a preprint from November 2026, still works on rejecting such examples when the labels sit at the server [41]. Labeled and unlabeled data can also follow different distributions inside one client. In that setting, the authors of FedDure found some existing methods below supervised FL trained on 10% of the data [21].</p>
+<p><strong>The gap to full labels remains.</strong> The RSCFed paper reports three numbers per dataset [15]:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>One labeled client alone</th>
+<th>With nine unlabeled clients (RSCFed)</th>
+<th>All ten clients labeled</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SVHN</td>
+<td>60.54%</td>
+<td>70.26%</td>
+<td>82.05%</td>
+</tr>
+<tr>
+<td>CIFAR-100</td>
+<td>12.02%</td>
+<td>15.82%</td>
+<td>25.87%</td>
+</tr>
+<tr>
+<td>ISIC 2018 (skin lesions)</td>
+<td>68.14%</td>
+<td>70.26%</td>
+<td>84.07%</td>
+</tr>
+</tbody></table></div>
+<p>On skin lesions, nine unlabeled hospitals added about two points. Labels at these hospitals would have added sixteen.</p>
+<p><strong>Nobody can check.</strong> Without labels, a client has no validation set. The threshold, the weight <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> and the stopping point must be chosen without it. Evaluation in FL is already noisy when labels exist. Kuo et al. showed that even a little noise brings elaborate tuning methods down to the level of naive baselines [42]. Apple&#39;s engineers write that collecting ground truth on a device &quot;can be challenging and is sometimes even impossible&quot; [43]. In Google&#39;s live test of the keyword model, no true labels existed, so the team compared proxy metrics built from user interactions [6].</p>
+<p><strong>Self-supervised training is heavy.</strong> wav2vec 2.0, a self-supervised speech model, takes over 7,000 hours of graphics processing unit (GPU) time to pre-train. In 2022, Gao et al. tried to federate it on edge hardware and found such systems &quot;nearly impossible to build today&quot;. They estimated that they would not be viable before 2027 [44]. Small batches are no way out, since they hurt the learned representation. Layer-wise training is one answer. LW-FedSSL trains one layer at a time. It cuts memory by up to 3.34×, computation by up to 4.20× and communication by up to 5.07×, at comparable accuracy [45].</p>
+<p><strong>Production mixes the families.</strong> Google&#39;s keyword model uses a teacher at the server (family 1) and a filter based on user feedback (family 6). It adds joint training with centralized data, to cover what the phones&#39; caches lack. Only phones with at least 2 GB of memory take part, and training takes about a week. In live tests, the result beat a centrally trained model on the proxy for false accepts [6]. No single method from a paper does the job alone.</p>
+<h2 id="what-to-remember">What to remember <a class="heading-anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p><strong>Key takeaways</strong></p>
+<ul>
+<li>FL grew up on tasks where usage gives the labels. Most clients hold data without labels, and the data cannot be sent to annotators.</li>
+<li>Labels can sit at the server, in small numbers at every client, at some clients only, or nowhere yet. Each case calls for different methods.</li>
+<li>FedAvg combined with a centralized semi-supervised method can fall to chance level. Labels and unlabeled data never meet, wrong pseudo-labels reinforce themselves, and unlabeled clients dominate the average.</li>
+<li>The fixes choose a better teacher, adapt the threshold, average with care, pre-train without labels, exchange predictions on shared data, or find a few more labels.</li>
+<li>Self-supervised FL suffers less from non-IID data than supervised FL, but it is heavy for small devices.</li>
+<li>A pre-trained model changes the economics. Fewer labels are needed, and a vision-language model can write the first ones.</li>
+<li>The gap to full labels remains, and without labels on the clients it is hard even to measure.</li>
+</ul>
+</blockquote>
+<h2 id="going-further">Going further <a class="heading-anchor" href="#going-further" aria-label="Link to this section">#</a></h2>
+<p>For a survey, read Jin et al. on FL without full labels [4]. The 2025 review of Uludağ et al. sorts the methods by whether the unlabeled data receive pseudo-labels [46]. For a production story from start to finish, read the two keyword spotting papers from Google [6, 10]. The papers on FedMatch [12], SemiFL [19] and RSCFed [15] link their code.</p>
+<h2 id="references">References <a class="heading-anchor" href="#references" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>A. Hard, K. Rao, R. Mathews, S. Ramaswamy, F. Beaufays, S. Augenstein, H. Eichner, C. Kiddon, and D. Ramage, &quot;Federated learning for mobile keyboard prediction,&quot; preprint, 2018. <a href="https://arxiv.org/abs/1811.03604">arXiv:1811.03604</a></li>
+<li>T. Yang, G. Andrew, H. Eichner, H. Sun, W. Li, N. Kong, D. Ramage, and F. Beaufays, &quot;Applied federated learning: improving Google keyboard query suggestions,&quot; preprint, 2018. <a href="https://arxiv.org/abs/1812.02903">arXiv:1812.02903</a></li>
+<li>P. Kairouz, H. B. McMahan, et al., &quot;Advances and open problems in federated learning,&quot; <em>Foundations and Trends in Machine Learning</em>, vol. 14, no. 1–2, 2021. <a href="https://arxiv.org/abs/1912.04977">arXiv:1912.04977</a></li>
+<li>Y. Jin, Y. Liu, K. Chen, and Q. Yang, &quot;Federated learning without full labels: a survey,&quot; <em>IEEE Data Engineering Bulletin</em>, 2023. <a href="https://arxiv.org/abs/2303.14453">arXiv:2303.14453</a></li>
+<li>D. Yang, Z. Xu, et al., &quot;Federated semi-supervised learning for COVID region segmentation in chest CT using multi-national data from China, Italy, Japan,&quot; <em>Medical Image Analysis</em>, vol. 70, 2021. <a href="https://arxiv.org/abs/2011.11750">arXiv:2011.11750</a></li>
+<li>A. Hard, K. Partridge, N. Chen, S. Augenstein, A. Shah, H. J. Park, A. Park, S. Ng, J. Nguyen, I. Lopez Moreno, R. Mathews, and F. Beaufays, &quot;Production federated keyword spotting via distillation, filtering, and joint federated-centralized training,&quot; in <em>Proc. Interspeech</em>, 2022. <a href="https://arxiv.org/abs/2204.06322">arXiv:2204.06322</a></li>
+<li>M. Feng, C.-C. Kao, Q. Tang, M. Sun, V. Rozgic, S. Matsoukas, and C. Wang, &quot;Federated self-supervised learning for acoustic event classification,&quot; in <em>Proc. IEEE ICASSP</em>, 2022. <a href="https://arxiv.org/abs/2203.11997">arXiv:2203.11997</a></li>
+<li>Z. Lin, Z. Wang, Y. Zhang, Y. Wang, O. Aouedi, Z. Fang, J. Xu, J. Yang, V. N. Ha, Y. Liu, M.-S. Alouini, and S. Chatzinotas, &quot;Satellite intelligence: distributed training, collaborative inference, and LLM adaptation in LEO constellations,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2610.35282">arXiv:2610.35282</a></li>
+<li>Z. Lin, Y. Zhang, Z. Chen, Z. Fang, C. Wu, X. Chen, Y. Gao, and J. Luo, &quot;LEO-Split: a semi-supervised split learning framework over LEO satellite networks,&quot; <em>IEEE Transactions on Mobile Computing</em>, vol. 25, no. 2, 2026. <a href="https://arxiv.org/abs/2501.01293">arXiv:2501.01293</a></li>
+<li>A. Hard, K. Partridge, C. Nguyen, N. Subrahmanya, A. Shah, P. Zhu, I. Lopez Moreno, and R. Mathews, &quot;Training keyword spotting models on non-IID data with federated learning,&quot; in <em>Proc. Interspeech</em>, 2020. <a href="https://arxiv.org/abs/2005.10406">arXiv:2005.10406</a></li>
+<li>O. Aouedi, K. Piamrat, G. Muller, and K. Singh, &quot;Federated semisupervised learning for attack detection in industrial Internet of Things,&quot; <em>IEEE Transactions on Industrial Informatics</em>, vol. 19, no. 1, 2023. <a href="https://doi.org/10.1109/TII.2022.3156642">doi:10.1109/TII.2022.3156642</a></li>
+<li>W. Jeong, J. Yoon, E. Yang, and S. J. Hwang, &quot;Federated semi-supervised learning with inter-client consistency &amp; disjoint learning,&quot; in <em>Proc. ICLR</em>, 2021. <a href="https://arxiv.org/abs/2006.12097">arXiv:2006.12097</a></li>
+<li>Q. Liu, H. Yang, Q. Dou, and P.-A. Heng, &quot;Federated semi-supervised medical image classification via inter-client relation matching,&quot; in <em>Proc. MICCAI</em>, 2021. <a href="https://arxiv.org/abs/2106.08600">arXiv:2106.08600</a></li>
+<li>W. Zhuang, X. Gan, Y. Wen, S. Zhang, and S. Yi, &quot;Collaborative unsupervised visual representation learning from decentralized data,&quot; in <em>Proc. IEEE/CVF ICCV</em>, 2021. <a href="https://arxiv.org/abs/2108.06492">arXiv:2108.06492</a></li>
+<li>X. Liang, Y. Lin, H. Fu, L. Zhu, and X. Li, &quot;RSCFed: random sampling consensus federated semi-supervised learning,&quot; in <em>Proc. IEEE/CVF CVPR</em>, 2022. <a href="https://arxiv.org/abs/2203.13993">arXiv:2203.13993</a></li>
+<li>K. Sohn, D. Berthelot, C.-L. Li, Z. Zhang, N. Carlini, E. D. Cubuk, A. Kurakin, H. Zhang, and C. Raffel, &quot;FixMatch: simplifying semi-supervised learning with consistency and confidence,&quot; in <em>Proc. NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2001.07685">arXiv:2001.07685</a></li>
+<li>S. Lee, T.-L. V. Le, J. Shin, and S.-J. Lee, &quot;(FL)²: overcoming few labels in federated semi-supervised learning,&quot; in <em>Proc. NeurIPS</em>, 2024. <a href="https://arxiv.org/abs/2410.23227">arXiv:2410.23227</a></li>
+<li>Y. Liu, X. Shang, Y. Zhang, Y. Lu, C. Gong, J.-H. Xue, and H. Wang, &quot;Mind the gap: confidence discrepancy can guide federated semi-supervised learning across pseudo-mismatch,&quot; in <em>Proc. IEEE/CVF CVPR</em>, 2025. <a href="https://arxiv.org/abs/2503.13227">arXiv:2503.13227</a></li>
+<li>E. Diao, J. Ding, and V. Tarokh, &quot;SemiFL: semi-supervised federated learning for unlabeled clients with alternate training,&quot; in <em>Proc. NeurIPS</em>, 2022. <a href="https://arxiv.org/abs/2106.01432">arXiv:2106.01432</a></li>
+<li>Y. J. Cho, G. Joshi, and D. Dimitriadis, &quot;Local or global: selective knowledge assimilation for federated learning with limited labels,&quot; in <em>Proc. IEEE/CVF ICCV</em>, 2023. <a href="https://arxiv.org/abs/2307.08809">arXiv:2307.08809</a></li>
+<li>S. Bai, S. Li, W. Zhuang, J. Zhang, K. Yang, J. Hou, S. Zhang, S. Yi, and J. Gao, &quot;Combating data imbalances in federated semi-supervised learning with dual regulators,&quot; in <em>Proc. AAAI</em>, 2024. <a href="https://arxiv.org/abs/2307.05358">arXiv:2307.05358</a></li>
+<li>Z. Zhang, Y. Yang, Z. Yao, Y. Yan, J. E. Gonzalez, K. Ramchandran, and M. W. Mahoney, &quot;Improving semi-supervised federated learning by reducing the gradient diversity of models,&quot; in <em>Proc. IEEE BigData</em>, 2021. <a href="https://arxiv.org/abs/2008.11364">arXiv:2008.11364</a></li>
+<li>W. Zhuang, Y. Wen, and S. Zhang, &quot;Divergence-aware federated self-supervised learning,&quot; in <em>Proc. ICLR</em>, 2022. <a href="https://arxiv.org/abs/2204.04385">arXiv:2204.04385</a></li>
+<li>E. S. Lubana, C. I. Tang, F. Kawsar, R. P. Dick, and A. Mathur, &quot;Orchestra: unsupervised federated learning via globally consistent clustering,&quot; in <em>Proc. ICML</em>, 2022. <a href="https://arxiv.org/abs/2205.11506">arXiv:2205.11506</a></li>
+<li>L. Wang, K. Zhang, Y. Li, Y. Tian, and R. Tedrake, &quot;Does learning from decentralized non-IID unlabeled data benefit from self supervision?&quot; in <em>Proc. ICLR</em>, 2023. <a href="https://arxiv.org/abs/2210.10947">arXiv:2210.10947</a></li>
+<li>R. Yan, L. Qu, Q. Wei, S.-C. Huang, L. Shen, D. L. Rubin, L. Xing, and Y. Zhou, &quot;Label-efficient self-supervised federated learning for tackling data heterogeneity in medical imaging,&quot; <em>IEEE Transactions on Medical Imaging</em>, vol. 42, no. 7, 2023. <a href="https://arxiv.org/abs/2205.08576">arXiv:2205.08576</a></li>
+<li>A. Saeed, F. D. Salim, T. Ozcelebi, and J. Lukkien, &quot;Federated self-supervised learning of multisensor representations for embedded intelligence,&quot; <em>IEEE Internet of Things Journal</em>, vol. 8, no. 2, 2021. <a href="https://arxiv.org/abs/2007.13018">arXiv:2007.13018</a></li>
+<li>S. Itahara, T. Nishio, Y. Koda, M. Morikura, and K. Yamamoto, &quot;Distillation-based semi-supervised federated learning for communication-efficient collaborative training with non-IID private data,&quot; <em>IEEE Transactions on Mobile Computing</em>, vol. 22, no. 1, 2023. <a href="https://arxiv.org/abs/2008.06180">arXiv:2008.06180</a></li>
+<li>T. Lin, L. Kong, S. U. Stich, and M. Jaggi, &quot;Ensemble distillation for robust model fusion in federated learning,&quot; in <em>Proc. NeurIPS</em>, 2020. <a href="https://arxiv.org/abs/2006.07242">arXiv:2006.07242</a></li>
+<li>O. Aouedi, G. Jajoo, and K. Piamrat, &quot;METALS: semi-supervised federated active learning for intrusion detection systems,&quot; in <em>Proc. IEEE ISCC</em>, 2024. <a href="https://doi.org/10.1109/ISCC61673.2024.10733565">doi:10.1109/ISCC61673.2024.10733565</a></li>
+<li>S. Kim, S. Bae, H. Song, and S.-Y. Yun, &quot;Re-thinking federated active learning based on inter-class diversity,&quot; in <em>Proc. IEEE/CVF CVPR</em>, 2023. <a href="https://arxiv.org/abs/2303.12317">arXiv:2303.12317</a></li>
+<li>M. Rao, G. Chennupati, G. Tiwari, A. K. Sahu, A. Raju, A. Rastrow, and J. Droppo, &quot;Federated self-learning with weak supervision for speech recognition,&quot; in <em>Proc. IEEE ICASSP</em>, 2023. <a href="https://arxiv.org/abs/2306.12015">arXiv:2306.12015</a></li>
+<li>J. Nguyen, J. Wang, K. Malik, M. Sanjabi, and M. Rabbat, &quot;Where to begin? On the impact of pre-training and initialization in federated learning,&quot; in <em>Proc. ICLR</em>, 2023. <a href="https://arxiv.org/abs/2206.15387">arXiv:2206.15387</a></li>
+<li>H. Yan and Y. Guo, &quot;Lightweight unsupervised federated learning with pretrained vision language model,&quot; in <em>Federated Learning in the Age of Foundation Models (FL 2024 International Workshops)</em>, Springer, 2025. <a href="https://arxiv.org/abs/2404.11046">arXiv:2404.11046</a></li>
+<li>J. Liang, K. Guo, R. He, and T. Tan, &quot;Harnessing vision-language models for federated unsupervised visual recognition,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2611.12187">arXiv:2611.12187</a></li>
+<li>G. Sun, J. Li, W. Zhuang, C. Chen, C. Chen, and L. Lyu, &quot;Closer to reality: practical semi-supervised federated learning for foundation model adaptation,&quot; preprint, 2025. <a href="https://arxiv.org/abs/2508.16568">arXiv:2508.16568</a></li>
+<li>J. Tan, C. Zhang, B. Dang, and Y. Li, &quot;Towards privacy-preserved pre-training of remote sensing foundation models with federated mutual-guidance learning,&quot; in <em>Proc. IEEE/CVF ICCV</em>, 2025. <a href="https://arxiv.org/abs/2503.11051">arXiv:2503.11051</a></li>
+<li>A. Devkota, A. Amireskandari, J. Palko, S. Thakkar, D. Adjeroh, X. Jiang, B. Bhattarai, and P. K. Gyawali, &quot;Federated foundation model for GI endoscopy images,&quot; preprint, 2025. <a href="https://arxiv.org/abs/2505.24108">arXiv:2505.24108</a></li>
+<li>X. Chen, S. Wang, N. Yang, and D. Yuan, &quot;Rethinking masking policies for federated masked image modeling under data heterogeneity,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2612.12804">arXiv:2612.12804</a></li>
+<li>J. Zhang, X. Ma, S. Guo, and W. Xu, &quot;Towards unbiased training in federated open-world semi-supervised learning,&quot; in <em>Proc. ICML</em>, 2023. <a href="https://arxiv.org/abs/2305.00771">arXiv:2305.00771</a></li>
+<li>Y. R. Choi, S. Heo, S. Park, and H.-S. Kim, &quot;FedBARE: server-side recalibration for federated open-set semi-supervised learning,&quot; preprint, 2026. <a href="https://arxiv.org/abs/2611.40276">arXiv:2611.40276</a></li>
+<li>K. Kuo, P. Thaker, M. Khodak, J. Nguyen, D. Jiang, A. Talwalkar, and V. Smith, &quot;On noisy evaluation in federated hyperparameter tuning,&quot; in <em>Proc. MLSys</em>, 2023. <a href="https://arxiv.org/abs/2212.08930">arXiv:2212.08930</a></li>
+<li>M. Paulik, M. Seigel, H. Mason, et al., &quot;Federated evaluation and tuning for on-device personalization: system design &amp; applications,&quot; preprint, 2021. <a href="https://arxiv.org/abs/2102.08503">arXiv:2102.08503</a></li>
+<li>Y. Gao, J. Fernandez-Marques, T. Parcollet, A. Mehrotra, and N. D. Lane, &quot;Federated self-supervised speech representations: are we there yet?&quot; in <em>Proc. Interspeech</em>, 2022. <a href="https://arxiv.org/abs/2204.02804">arXiv:2204.02804</a></li>
+<li>Y. L. Tun, C. M. Thwal, H. Q. Le, M. N. H. Nguyen, E.-N. Huh, and C. S. Hong, &quot;Resource-efficient layer-wise federated self-supervised learning,&quot; preprint, 2024. <a href="https://arxiv.org/abs/2401.11647">arXiv:2401.11647</a></li>
+<li>K. Uludağ, Ç. Eroğlu Erdem, and Ö. Korçak, &quot;Leveraging unlabeled data in federated learning: a review,&quot; <em>IEEE Access</em>, vol. 13, 2025. <a href="https://doi.org/10.1109/ACCESS.2025.3623444">doi:10.1109/ACCESS.2025.3623444</a></li>
+</ol>
+
+  </div>
+  <footer class="post-footer">
+    <div class="post-actions">
+      <p class="post-share">
+        <span class="post-actions__label">Share</span>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faouedions11.github.io%2Fblog%2F2026%2Ffew-labels-at-the-clients-learning-from-unlabeled-data.html" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="https://x.com/intent/post?url=https%3A%2F%2Faouedions11.github.io%2Fblog%2F2026%2Ffew-labels-at-the-clients-learning-from-unlabeled-data.html&amp;text=Few%20labels%20at%20the%20clients%3A%20learning%20from%20unlabeled%20data" target="_blank" rel="noopener">X</a><span class="dot" aria-hidden="true" data-copy-link-dot hidden>·</span><button type="button" class="post-share__copy" data-copy-link="https://aouedions11.github.io/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data.html" hidden>Copy link</button>
+      </p>
+      <p class="post-follow">
+        <span class="post-actions__label">Follow</span>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="mailto:ons.aouedi@uni.lu">Email</a>
+      </p>
+    </div>
+    <details class="post-cite">
+      <summary>Cite this post</summary>
+      <div class="code-block" data-lang="bibtex"><pre><code>@misc{aouedi2026labels,
+  author       = {Aouedi, Ons},
+  title        = {{Few labels at the clients: learning from unlabeled data}},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://aouedions11.github.io/blog/2026/few-labels-at-the-clients-learning-from-unlabeled-data.html}},
+  note         = {Blog post}
+}</code></pre></div>
+    </details>
+    <div class="author-card">
+      <img src="/images/profile-540.jpg" alt="" width="72" height="72" loading="lazy">
+      <div>
+        <h2>Dr. Ons Aouedi</h2>
+        <p>Research Scientist at SnT (SIGCOM), University of Luxembourg. Working on federated learning, machine learning, and AI for networks and IoT.</p>
+        <p class="author-card__links"><a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><span class="dot" aria-hidden="true">·</span><a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn</a><span class="dot" aria-hidden="true">·</span><a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub</a><span class="dot" aria-hidden="true">·</span><a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate</a><span class="dot" aria-hidden="true">·</span><a href="mailto:ons.aouedi@uni.lu">Email</a></p>
+      </div>
+    </div>
+    <section class="read-next">
+      <h2>Read next</h2>
+      <div class="read-next__grid">
+        <a class="read-next__card" href="/blog/2026/federated-learning-move-the-model-not-the-data.html">
+          <span class="read-next__meta"><time datetime="2026-11-21">Nov 21, 2026</time><span>Quick Note</span></span>
+          <strong>Federated learning: move the model, not the data</strong>
+          <span class="read-next__desc">What federated learning is, how one training round works, the main types and architectures, and the seven…</span>
+        </a>
+        <a class="read-next__card" href="/blog/2026/one-model-does-not-fit-everyone-one-federation-many-models.html">
+          <span class="read-next__meta"><time datetime="2026-12-21">Dec 21, 2026</time><span>Article</span></span>
+          <strong>One model does not fit everyone: one federation, many models</strong>
+          <span class="read-next__desc">Why a single global model fails some clients, and how fine-tuning, shared representations, client clusters…</span>
+        </a>
+        <a class="read-next__card" href="/blog/2026/slow-and-missing-clients-when-the-round-cannot-wait.html">
+          <span class="read-next__meta"><time datetime="2026-12-14">Dec 14, 2026</time><span>Article</span></span>
+          <strong>Slow and missing clients: when the round cannot wait</strong>
+          <span class="read-next__desc">Why some clients answer late and others never answer, what it costs to wait for them or to drop them, and…</span>
+        </a>
+      </div>
+    </section>
+    <p class="post-nav"><a href="/blog/">← All posts</a></p>
+  </footer>
+</article>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="footer-name" href="/">Ons Aouedi</a>
+        <p class="footer-tagline">Federated learning and time-series foundation models, built from scratch</p>
+        <p><a href="mailto:ons.aouedi@uni.lu">ons.aouedi@uni.lu</a></p>
+      </div>
+      <nav class="footer-col" aria-label="Blog">
+        <h2>Blog</h2>
+        <ul>
+          <li><a href="/blog/">All posts</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Site">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/video.html">Talks</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-top"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
+    <div class="footer-bottom">
+      <nav class="footer-social" aria-label="Profiles">
+        <a href="https://scholar.google.com/citations?user=JMOBDusAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.linkedin.com/in/aouedi-ons/" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://github.com/aouedions11" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        <a href="https://www.researchgate.net/profile/Ons-Aouedi" target="_blank" rel="noopener">ResearchGate<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+      </nav>
+      <p class="footer-meta">© 2026 Ons Aouedi<span class="dot" aria-hidden="true">·</span>Research blog</p>
+    </div>
+  </div>
+</footer>
+<script src="/js/theme.js?v=09b77e78" defer></script>
+<script src="/js/site.js?v=5bc1c21b" defer></script>
+</body>
+</html>
